@@ -232,7 +232,7 @@
     .shield-btn { width: 34px; padding: 0; justify-content: center; }
   }
 
-  /* Ust Satir 2: Bakiye/Fatura + Otomatik Ac/Kapat (Bosluksuz 2'li Izgara) */
+  /* Ust Satir 2: Bakiye/Fatura + Otomatik Ac/Kapat */
   .ctrl-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -261,6 +261,7 @@
   .dot-ind { width: 8px; height: 8px; border-radius: 50%; background: #9AA0A6; flex: none; }
   .dot-ind.on { background: var(--green-bright); }
   .dot-ind.wait { background: var(--amber-bright); }
+  .dot-ind.err { background: var(--red-bright); }
 
   /* Ust Satir 3: Toplam Harcanan + Gercek Yayin Anahtari */
   .ctrl-strip {
@@ -333,7 +334,7 @@
   .alert-banner.warn { background: var(--amber-bg); border: 1px solid #FDD663; color: var(--amber); }
   .alert-banner.err { background: var(--red-bg); border: 1px solid #F6AEA9; color: var(--red); }
 
-  /* ---------- 5 METRIK KARTI (KIRPILMASIZ GOOGLE ADS KPI) ---------- */
+  /* ---------- 5 METRIK KARTI ---------- */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -591,14 +592,14 @@
   .time-pair {
     display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     padding: 10px 12px; border-radius: var(--r-md); background: var(--blue-bg);
-    border: 1px solid #AECBFA; margin-bottom: 12px;
+    border: 1px solid #AECBFA; margin-bottom: 8px;
   }
   .time-col label { display: block; font-size: 11.5px; font-weight: 600; color: var(--blue-dark); margin-bottom: 4px; }
   .sel-time {
     width: 100%; height: 36px; padding: 0 8px; border-radius: 6px;
     border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px;
   }
-  .custom-days { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .custom-days { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
   .custom-day-row {
     display: grid; grid-template-columns: 88px 1fr 1fr; gap: 6px; align-items: center;
     padding: 7px 10px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--border-soft);
@@ -764,7 +765,7 @@
     </header>
 
     <div class="alert-banner err" id="sorunBant" role="alert" hidden>
-      <span>⚠️</span>
+      <span id="sorunBantIkon">⚠️</span>
       <span id="sorunBantMetin"></span>
     </div>
 
@@ -1035,6 +1036,7 @@
     </div>
 
     <div id="ozelSaatListesi" class="custom-days" hidden></div>
+    <p class="day-hint">Gece vardiyası için bitiş saati başlangıçtan küçük seçilebilir (ör. 18:00 – 04:00).</p>
 
     <p id="otoModalMsg" class="msg" role="alert" aria-live="polite" hidden></p>
 
@@ -1055,18 +1057,18 @@
 (function () {
 'use strict';
 
-var API_URL = 'https://script.google.com/macros/s/AKfycbztc4F4PTEyuxHzM_NM1FO3TpCJ1CjW4Yz39vrRHg7KbO_iKdC6mmhWi91RA3z1InblaQ/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyJYHCi0Wto1v8V8UvrngO8NbyHOJoEcX2FuidYB2GMbWwRmlnMJDsM6HXSlxCgrKZ9Zg/exec';
 var VARSAYILAN_OTO_PLAN = '1;08:00-21:00;1,2,3,4,5,6,7;1=08:00-21:00,2=08:00-21:00,3=08:00-21:00,4=08:00-21:00,5=08:00-21:00,6=09:00-21:00,7=10:00-21:00';
 
 var PIN_UZUNLUGU = 8;
 var MAX_PIN_DENEME = 5;
 var BAN_SURESI_SAAT = 0.25;
 var ZAMAN_ASIMI_MS = 10000;
-var PER_KONTROL_DK = 15;
-var POLL_ARALIK_MS = 6000;
-var POLL_MAKS_ADET = 15;
+var PER_KONTROL_DK = 1;
+var POLL_ARALIK_MS = 5000;
+var POLL_MAKS_ADET = 18;
 
-var LS = { oturum: 'pnl_oturum_v9', deneme: 'pnl_deneme_v9', ban: 'pnl_ban_v9', veri: 'pnl_veri_v9' };
+var LS = { oturum: 'pnl_oturum_v10', deneme: 'pnl_deneme_v10', ban: 'pnl_ban_v10', veri: 'pnl_veri_v10' };
 var TOK_DESEN = /^\d{9,14}\.[0-9a-f]{64}$/;
 var AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 var AY_TAM = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
@@ -1133,7 +1135,7 @@ function kurulumButonDurumu() {
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); kurulumOlayi = e; kurulumButonDurumu(); });
 window.addEventListener('appinstalled', function () { kurulumOlayi = null; kurulumButonDurumu(); });
 
-/* ---------- API POST CAGRISI (CORS ON KONTROLSUZ TEXT/PLAIN) ---------- */
+/* ---------- API POST CAGRISI ---------- */
 async function apiPost(govde) {
   var ctrl = new AbortController();
   var t = setTimeout(function () { ctrl.abort(); }, ZAMAN_ASIMI_MS);
@@ -1155,7 +1157,7 @@ async function apiPost(govde) {
   } finally { clearTimeout(t); }
 }
 
-/* ---------- VERI NORMALIZASYON (BACKEND v9.0) ---------- */
+/* ---------- VERI NORMALIZASYON (BACKEND v10.1) ---------- */
 function kelimeleriDuzenle(dizi) {
   if (!Array.isArray(dizi)) { return []; }
   return dizi.map(function (item) {
@@ -1202,12 +1204,16 @@ function duzenle(ham) {
   var tbm30 = tik30 > 0 ? Number((mal30 / tik30).toFixed(2)) : n(v.tbm_30);
   var to30 = gos30 > 0 ? Number((tik30 / gos30 * 100).toFixed(2)) : n(v.to_30);
 
+  var sonGunc = String(ham.son_guncelleme || '');
+  var gercekDurum = String(ham.gercek_durum || (sonGunc ? 'KAPALI' : 'VERI_BEKLENIYOR')).toUpperCase();
+
   return {
     id: String(ham.id || ''),
     durum: ham.durum !== false,
     isletme: String(ham.isletme || 'Reklam Yönetim Paneli').slice(0, 60),
     kart_etiketi: String(ham.kart_etiketi || 'Otomatik Ödeme Kartı'),
-    gercek_durum: String(ham.gercek_durum || 'KAPALI').toUpperCase(),
+    bakiye_kaynak: String(v.bakiye_kaynak || 'HESAP').toUpperCase(),
+    gercek_durum: gercekDurum,
     gercek_durum_detay: String(ham.gercek_durum_detay || ''),
     yayin_komutu: String(ham.yayin_komutu || 'DURAKLATILDI').toUpperCase(),
     komut_durum: String(ham.komut_durum || 'UYGULANDI').toUpperCase(),
@@ -1216,7 +1222,7 @@ function duzenle(ham) {
     oto_komut_durum: String(ham.oto_komut_durum || 'UYGULANDI').toUpperCase(),
     omur_maliyet: Number(n(ham.omur_maliyet).toFixed(2)),
     mevcut_bakiye: Number(n(ham.mevcut_bakiye).toFixed(2)),
-    son_guncelleme: String(ham.son_guncelleme || ''),
+    son_guncelleme: sonGunc,
     kampanya_adi: String(v.kampanya_adi || 'Arama Ağı Kampanyası'),
     lokasyon: String(v.lokasyon || 'Türkiye'),
     gosterim_30: gos30,
@@ -1241,7 +1247,7 @@ function duzenle(ham) {
 
 /* ---------- OTURUM VE DURUM YONETIMI ---------- */
 var son = null, aktifOturum = null, sonCekimMs = 0, seciliDonem = 30;
-var pollZamanlayici = null, pollSayac = 0;
+var pollZamanlayici = null, pollSayac = 0, komutGonderiliyor = false;
 
 function oturumuOku() {
   try {
@@ -1253,6 +1259,7 @@ function oturumuOku() {
 function oturumuKaydet(id, tok) { depo.yaz(LS.oturum, JSON.stringify({ id: id, tok: tok })); }
 function oturumuTemizle() {
   clearInterval(pollZamanlayici);
+  pollZamanlayici = null;
   depo.sil(LS.oturum); depo.sil(LS.veri);
   aktifOturum = null; son = null;
 }
@@ -1280,6 +1287,10 @@ function hataEkrani(h) {
   goster('errScreen');
 }
 
+function takipGerekliMi(v) {
+  return !!v && (v.komut_durum === 'BEKLIYOR' || v.oto_komut_durum === 'BEKLIYOR' || v.gercek_durum === 'VERI_BEKLENIYOR');
+}
+
 async function veriYukle(id, tok, sec) {
   sec = sec || {};
   if (!sec.sessiz) { $('bootText').textContent = 'Veriler getiriliyor…'; goster('bootScreen'); }
@@ -1300,7 +1311,7 @@ async function veriYukle(id, tok, sec) {
       onbellekYaz(v);
       panoyuCiz(v);
       goster('dashScreen');
-      if ((v.komut_durum === 'BEKLIYOR' || v.oto_komut_durum === 'BEKLIYOR') && !pollZamanlayici && !sec.pollIci) {
+      if (takipGerekliMi(v) && !pollZamanlayici && !sec.pollIci) {
         komutTakibiBaslat();
       }
       return 'tamam';
@@ -1342,6 +1353,7 @@ async function girisDene() {
         onbellekYaz(v);
         panoyuCiz(v);
         goster('dashScreen');
+        if (takipGerekliMi(v)) { komutTakibiBaslat(); }
       }
       return;
     }
@@ -1366,7 +1378,7 @@ async function girisDene() {
   }
 }
 
-/* ---------- AKILLI KOMUT TAKIBI (SAHTE GERI DONDURME YOK) ---------- */
+/* ---------- CANLI KOMUT VE ILK VERI TAKIBI (5 SN) ---------- */
 function komutTakibiBaslat() {
   clearInterval(pollZamanlayici);
   pollSayac = 0;
@@ -1374,8 +1386,7 @@ function komutTakibiBaslat() {
     if (!aktifOturum || !son) { clearInterval(pollZamanlayici); pollZamanlayici = null; return; }
     pollSayac++;
     await veriYukle(aktifOturum.id, aktifOturum.tok, { sessiz: true, taze: true, pollIci: true });
-    var halaBekliyor = son && (son.komut_durum === 'BEKLIYOR' || son.oto_komut_durum === 'BEKLIYOR');
-    if (!halaBekliyor || pollSayac >= POLL_MAKS_ADET) {
+    if (!takipGerekliMi(son) || pollSayac >= POLL_MAKS_ADET) {
       clearInterval(pollZamanlayici);
       pollZamanlayici = null;
       if (son) { durumBantlariniGuncelle(son); }
@@ -1384,32 +1395,42 @@ function komutTakibiBaslat() {
 }
 
 async function yayinDegistir() {
-  if (!son || !aktifOturum) { return; }
-  var btn = $('btnYayinToggle');
-  if (btn.disabled) { return; }
+  if (!son || !aktifOturum || komutGonderiliyor) { return; }
+  if (son.gercek_durum === 'VERI_BEKLENIYOR' && son.komut_durum !== 'BEKLIYOR') { return; }
 
   var suAnAcikSayilir = (son.komut_durum === 'BEKLIYOR')
     ? (son.yayin_komutu === 'ACIK')
     : (son.gercek_durum !== 'KAPALI');
   var yeniKomut = suAnAcikSayilir ? 'DURAKLATILDI' : 'ACIK';
 
-  btn.disabled = true;
+  komutGonderiliyor = true;
+  $('btnYayinToggle').disabled = true;
   try {
     var res = await apiPost({ islem: 'komut', id: aktifOturum.id, tok: aktifOturum.tok, komut: yeniKomut });
     if (res && res.ok) {
       son.yayin_komutu = res.yayin_komutu || yeniKomut;
       son.komut_durum = 'BEKLIYOR';
       onbellekYaz(son);
-      durumBantlariniGuncelle(son);
       komutTakibiBaslat();
+      durumBantlariniGuncelle(son);
     } else if (res && res.kod === 'oturum_bitti') {
       cikis();
+    } else if (res && res.mesaj) {
+      var sb = $('sorunBant');
+      sb.hidden = false;
+      sb.className = 'alert-banner err';
+      $('sorunBantIkon').textContent = '⚠️';
+      $('sorunBantMetin').textContent = res.mesaj;
     }
   } catch (e) {
-    $('sorunBant').hidden = false;
+    var sb2 = $('sorunBant');
+    sb2.hidden = false;
+    sb2.className = 'alert-banner err';
+    $('sorunBantIkon').textContent = '⚠️';
     $('sorunBantMetin').textContent = (e && e.mesaj) || 'Komut iletilemedi, internetinizi kontrol edin.';
   } finally {
-    btn.disabled = false;
+    komutGonderiliyor = false;
+    if (son) { durumBantlariniGuncelle(son); }
   }
 }
 
@@ -1417,18 +1438,18 @@ async function yayinDegistir() {
 function guncellemeMetniYaz(v) {
   var el = $('dashGuncellemeUst');
   if (!v.son_guncelleme) {
-    el.textContent = 'Google Ads ilk saatlik verisi bekleniyor…';
+    el.textContent = 'Google Ads ilk canlı bağlantısı bekleniyor…';
     el.className = 'sync-line stale';
     return;
   }
   var ms = tarihMsOku(v.son_guncelleme);
   var gecenDk = ms > 0 ? Math.floor((Date.now() - ms) / 60000) : 0;
   if (ms > 0 && gecenDk > 90) {
-    el.textContent = 'Son veri: ' + tarihYaz(v.son_guncelleme) + ' (Gecikme var — Google Ads komut dosyası kontrol edilmeli)';
+    el.textContent = 'Son veri: ' + tarihYaz(v.son_guncelleme) + ' (Veri yenilemesinde gecikme var)';
     el.className = 'sync-line stale';
   } else {
     var kalan = Math.max(1, 60 - Math.max(0, gecenDk));
-    el.textContent = 'Son güncelleme: ' + tarihYaz(v.son_guncelleme) + ' · Sonraki saatlik eşitleme ~' + kalan + ' dk';
+    el.textContent = 'Son güncelleme: ' + tarihYaz(v.son_guncelleme) + ' · Sonraki istatistik yenileme ~' + kalan + ' dk';
     el.className = 'sync-line';
   }
 }
@@ -1437,10 +1458,14 @@ function durumBantlariniGuncelle(v) {
   var kutu = $('yayinKutu'), btn = $('btnYayinToggle'), txt = $('yayinDurumMetni');
   var bekliyorKomut = (v.komut_durum === 'BEKLIYOR');
   var bekliyorOto = (v.oto_komut_durum === 'BEKLIYOR');
+  var hataKomut = (v.komut_durum === 'HATA');
+  var hataOto = (v.oto_komut_durum === 'HATA');
+  var veriBekliyor = (v.gercek_durum === 'VERI_BEKLENIYOR');
 
   kutu.className = 'switch-box';
   btn.className = 'ad-toggle';
   txt.className = 'switch-state';
+  btn.disabled = komutGonderiliyor || (veriBekliyor && !bekliyorKomut);
 
   if (bekliyorKomut) {
     kutu.classList.add('st-bekle');
@@ -1448,6 +1473,12 @@ function durumBantlariniGuncelle(v) {
     btn.setAttribute('aria-checked', v.yayin_komutu === 'ACIK' ? 'true' : 'false');
     txt.classList.add('bekle');
     txt.textContent = (v.yayin_komutu === 'ACIK') ? 'Açılıyor…' : 'Kapatılıyor…';
+  } else if (veriBekliyor) {
+    kutu.classList.add('st-bekle');
+    btn.classList.add('wait');
+    btn.setAttribute('aria-checked', 'false');
+    txt.classList.add('bekle');
+    txt.textContent = 'İlk Veri Bekleniyor';
   } else if (v.gercek_durum === 'ACIK') {
     kutu.classList.add('st-acik');
     btn.classList.add('on');
@@ -1472,31 +1503,43 @@ function durumBantlariniGuncelle(v) {
     txt.textContent = 'Kapalı';
   }
 
-  // Bakiye ve Otomatik Ac/Kapat ust kartlari
   $('ustMevcutBakiye').textContent = fmtPara(v.mevcut_bakiye);
   $('ustOmurMaliyet').textContent = fmtPara(v.omur_maliyet);
   $('ftOmurMaliyet').textContent = 'Bugüne Kadar Toplam Harcanan: ' + fmtPara(v.omur_maliyet);
-  $('btnBakiyeModalAc').classList.toggle('warn-card', v.mevcut_bakiye <= 250);
+  $('btnBakiyeModalAc').classList.toggle('warn-card', !veriBekliyor && v.mevcut_bakiye <= 250);
 
   var otoDot = $('ustOtoDot'), otoTxt = $('ustOtoMetin');
-  otoDot.className = 'dot-ind' + (bekliyorOto ? ' wait' : (v.oto_acik ? ' on' : ''));
-  otoTxt.textContent = bekliyorOto ? 'Sırada…' : (v.oto_acik ? 'Aktif' : 'Kapalı');
+  otoDot.className = 'dot-ind' + (bekliyorOto ? ' wait' : (hataOto ? ' err' : (v.oto_acik ? ' on' : '')));
+  otoTxt.textContent = bekliyorOto ? 'İşleniyor…' : (hataOto ? 'Hata' : (v.oto_acik ? 'Aktif' : 'Kapalı'));
 
-  // Gercek sorun bandi (bakiye/onay/hesap engeli varsa acikca uyar)
-  var sorunBant = $('sorunBant');
-  if (v.gercek_durum === 'SORUN_VAR') {
+  var sorunBant = $('sorunBant'), sorunIkon = $('sorunBantIkon'), sorunMetin = $('sorunBantMetin');
+  if (hataKomut || hataOto) {
     sorunBant.hidden = false;
-    $('sorunBantMetin').textContent = 'Google Ads uyarısı: ' + (v.gercek_durum_detay || 'Kampanya açık görünüyor ancak yayın engeli nedeniyle gösterim alamıyor.');
+    sorunBant.className = 'alert-banner err';
+    sorunIkon.textContent = '⚠️';
+    sorunMetin.textContent = (hataKomut && hataOto)
+      ? 'Son yayın ve zamanlayıcı komutları Google Ads tarafında uygulanamadı. Lütfen tekrar deneyin veya destekle iletişime geçin.'
+      : (hataKomut ? 'Son reklam açma/kapatma komutu uygulanamadı. Lütfen tekrar deneyin.' : 'Otomatik zamanlayıcı Google Ads hesabına işlenemedi. Lütfen tekrar deneyin.');
+  } else if (v.gercek_durum === 'SORUN_VAR') {
+    sorunBant.hidden = false;
+    sorunBant.className = 'alert-banner err';
+    sorunIkon.textContent = '⚠️';
+    sorunMetin.textContent = 'Google Ads uyarısı: ' + (v.gercek_durum_detay || 'Kampanya açık görünüyor ancak yayın engeli nedeniyle gösterim alamıyor.');
   } else if (v.gercek_durum === 'ZAMANLAYICI_BEKLEMEDE') {
     sorunBant.hidden = false;
     sorunBant.className = 'alert-banner warn';
-    $('sorunBantMetin').textContent = v.gercek_durum_detay || 'Otomatik zamanlayıcı nedeniyle şu an yayın saatleri dışındasınız.';
+    sorunIkon.textContent = '⏰';
+    sorunMetin.textContent = v.gercek_durum_detay || 'Otomatik zamanlayıcı nedeniyle şu an yayın saatleri dışındasınız.';
+  } else if (veriBekliyor) {
+    sorunBant.hidden = false;
+    sorunBant.className = 'alert-banner info';
+    sorunIkon.textContent = 'ℹ️';
+    sorunMetin.textContent = v.gercek_durum_detay || 'Google Ads ilk canlı bağlantısı bekleniyor. Veriler geldiğinde ekran otomatik güncellenir.';
   } else {
     sorunBant.hidden = true;
     sorunBant.className = 'alert-banner err';
   }
 
-  // Bekleyen komut bandi
   var bekBant = $('bekleyenBant');
   if (bekliyorKomut || bekliyorOto) {
     bekBant.hidden = false;
@@ -1505,8 +1548,8 @@ function durumBantlariniGuncelle(v) {
     if (bekliyorKomut) { parcalar.push(v.yayin_komutu === 'ACIK' ? 'Reklamı açma' : 'Reklamı kapatma'); }
     if (bekliyorOto) { parcalar.push('Otomatik zamanlayıcı'); }
     $('bekleyenBantMetin').textContent = pollZamanlayici
-      ? parcalar.join(' ve ') + ' komutunuz sıraya alındı. Aktif dinleme penceresindeyse ~15 sn içinde Google Ads hesabınıza işlenecektir.'
-      : parcalar.join(' ve ') + ' komutunuz sırada bekliyor; sonraki saatlik Google Ads eşitlemesinde otomatik uygulanacaktır.';
+      ? parcalar.join(' ve ') + ' komutunuz işleniyor (~5-15 sn içinde Google Ads hesabınıza yansır).'
+      : parcalar.join(' ve ') + ' komutunuz sırada bekliyor; birkaç dakika içinde Google Ads hesabınıza otomatik işlenecektir.';
   } else {
     bekBant.hidden = true;
   }
@@ -1520,15 +1563,15 @@ function donemMetrikleri(v, gun) {
     var t1 = Math.max(topla(stT), gt.length ? gt[gt.length - 1] : 0);
     var g1 = Math.max(topla(stG), gg.length ? gg[gg.length - 1] : 0);
     var m1 = Math.max(Number(topla(stM).toFixed(2)), gm.length ? gm[gm.length - 1] : 0);
-    return { gosterim: g1, tiklanma: t1, maliyet: m1, to: g1 > 0 ? (t1 / g1 * 100) : 0, tbm: t1 > 0 ? (m1 / t1) : 0, etiket: 'Bugün (00:00 - 23:59)' };
+    return { gosterim: g1, tiklanma: t1, maliyet: m1, to: g1 > 0 ? (t1 / g1 * 100) : 0, tbm: t1 > 0 ? (m1 / t1) : 0, etiket: 'Bugün (00:00 - 23:59)', kisaEtiket: 'Bugün', maliyetAlt: 'Bugün harcanan tutar' };
   }
   if (gun === 7) {
     var t7 = gt.length >= 7 ? topla(gt.slice(-7)) : topla(gt);
     var g7 = gg.length >= 7 ? topla(gg.slice(-7)) : topla(gg);
     var m7 = Number((gm.length >= 7 ? topla(gm.slice(-7)) : topla(gm)).toFixed(2));
-    return { gosterim: g7, tiklanma: t7, maliyet: m7, to: g7 > 0 ? (t7 / g7 * 100) : 0, tbm: t7 > 0 ? (m7 / t7) : 0, etiket: 'Son 7 günde' };
+    return { gosterim: g7, tiklanma: t7, maliyet: m7, to: g7 > 0 ? (t7 / g7 * 100) : 0, tbm: t7 > 0 ? (m7 / t7) : 0, etiket: 'Son 7 günde', kisaEtiket: 'Son 7 gün', maliyetAlt: 'Son 7 günde harcanan tutar' };
   }
-  return { gosterim: v.gosterim_30, tiklanma: v.tiklama_30, maliyet: v.maliyet_30, to: v.to_30, tbm: v.tbm_30, etiket: 'Son 30 günde' };
+  return { gosterim: v.gosterim_30, tiklanma: v.tiklama_30, maliyet: v.maliyet_30, to: v.to_30, tbm: v.tbm_30, etiket: 'Son 30 günde', kisaEtiket: 'Son 30 gün', maliyetAlt: 'Son 30 günde harcanan tutar' };
 }
 
 function donemSec(gun) {
@@ -1548,12 +1591,12 @@ function donemSec(gun) {
   $('vMaliyet').textContent = fmtPara(m.maliyet);
 
   $('ftGosterim').textContent = m.etiket;
-  $('ftTBM').textContent = 'Ortalama (' + m.etiket + ')';
-  $('ftMaliyet').textContent = m.etiket + ' harcanan tutar';
+  $('ftTBM').textContent = 'Ortalama (' + m.kisaEtiket + ')';
+  $('ftMaliyet').textContent = m.maliyetAlt;
 
   grafikCiz(son, gun);
-  kitleCiz(detay, m.etiket);
-  saatCiz(detay, m.etiket);
+  kitleCiz(detay, m.kisaEtiket);
+  saatCiz(detay, m.kisaEtiket);
   listeCiz(son, m, detay);
 }
 
@@ -1594,13 +1637,17 @@ function grafikCiz(v, gun) {
   } else {
     $('grafikBaslik').textContent = 'Günlük Tıklama ve Gösterim Grafiği';
     $('grafikAltBaslik').textContent = 'Noktalara dokunarak o günün tıklama, gösterim ve harcama bilgisini görün';
-    var topGun = v.gunluk.tiklama.length || 30;
-    var adet = Math.min(gun, topGun);
-    tik = v.gunluk.tiklama.slice(-adet);
-    gos = v.gunluk.gosterim.slice(-adet);
-    mal = v.gunluk.maliyet.slice(-adet);
+    var topGun = v.gunluk.tiklama.length;
+    var adet = topGun > 0 ? Math.min(gun, topGun) : gun;
+    tik = topGun > 0 ? v.gunluk.tiklama.slice(-adet) : [];
+    gos = topGun > 0 ? v.gunluk.gosterim.slice(-adet) : [];
+    mal = topGun > 0 ? v.gunluk.maliyet.slice(-adet) : [];
+    while (tik.length < adet) { tik.unshift(0); }
+    while (gos.length < adet) { gos.unshift(0); }
+    while (mal.length < adet) { mal.unshift(0); }
+
     var mReg = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.gunluk.baslangic || '');
-    var basT = mReg
+    var basT = (mReg && topGun > 0)
       ? new Date(parseInt(mReg[1], 10), parseInt(mReg[2], 10) - 1, parseInt(mReg[3], 10) + (topGun - adet))
       : new Date(Date.now() - (adet - 1) * 86400000);
     for (var i = 0; i < adet; i++) {
@@ -1676,13 +1723,13 @@ function grafikCiz(v, gun) {
   trendGrafik._mal = mal; trendGrafik._tbm = tbm; trendGrafik._tam = tam;
 }
 
-function kitleCiz(detay, etiket) {
+function kitleCiz(detay, kisaEtiket) {
   var dm = detay.demografi;
   $('txtKadin').textContent = 'Kadın %' + dm.kadin;
   $('txtErkek').textContent = 'Erkek %' + dm.erkek;
   $('barKadin').style.width = dm.kadin + '%';
   $('barErkek').style.width = dm.erkek + '%';
-  $('yasBaskinMetin').textContent = 'En çok tıklayan yaş aralığı (' + etiket + '): ' + (dm.yas || '—');
+  $('yasBaskinMetin').textContent = 'En çok tıklayan yaş aralığı (' + kisaEtiket + '): ' + (dm.yas || '—');
 
   var yasLbl = ['18-24', '25-34', '35-44', '45-54', '55-64', '65+'];
   var maks = Math.max.apply(null, dm.yas_dagilim.concat([1]));
@@ -1705,8 +1752,8 @@ function kitleCiz(detay, etiket) {
   $('txtTablet').textContent = '%' + tY; $('barTablet').style.width = tY + '%';
 }
 
-function saatCiz(detay, etiket) {
-  $('saatAltBaslik').textContent = 'Tıklamaların gün içi dağılımı (' + etiket + ')';
+function saatCiz(detay, kisaEtiket) {
+  $('saatAltBaslik').textContent = 'Tıklamaların gün içi dağılımı (' + kisaEtiket + ')';
   var adlar = ['00:00 - 06:00 (Gece)', '06:00 - 12:00 (Sabah)', '12:00 - 18:00 (Öğle)', '18:00 - 24:00 (Akşam)'];
   var kisa = ['00-06 Gece', '06-12 Sabah', '12-18 Öğle', '18-24 Akşam'];
   var d = detay.saat_dagilim, maks = Math.max.apply(null, d), enYogun = 'Henüz veri yok';
@@ -1730,7 +1777,8 @@ function saatCiz(detay, etiket) {
 }
 
 function listeCiz(v, m, detay) {
-  var dotCls = v.gercek_durum === 'ACIK' ? '' : (v.gercek_durum === 'ZAMANLAYICI_BEKLEMEDE' ? ' wait' : ' off');
+  var dotCls = v.gercek_durum === 'ACIK' ? ''
+    : ((v.gercek_durum === 'ZAMANLAYICI_BEKLEMEDE' || v.gercek_durum === 'VERI_BEKLENIYOR') ? ' wait' : ' off');
   $('kampanyaListeGovde').innerHTML =
     '<div class="list-row">' +
       '<span class="term-title"><span class="s-dot' + dotCls + '"></span><b class="term-text">' + esc(v.kampanya_adi) + '</b></span>' +
@@ -1740,7 +1788,7 @@ function listeCiz(v, m, detay) {
       '<span class="r-align num">%' + m.to.toFixed(2).replace('.', ',') + '</span>' +
     '</div>';
 
-  $('kelimeBaslikMetin').textContent = 'Müşteriler Google\'a Ne Yazarak Size Ulaştı? (' + m.etiket + ')';
+  $('kelimeBaslikMetin').textContent = 'Müşteriler Google\'a Ne Yazarak Size Ulaştı? (' + m.kisaEtiket + ')';
   var kg = $('kelimeListeGovde'), cl = $('chipList');
   kg.innerHTML = ''; cl.innerHTML = '';
 
@@ -1772,7 +1820,7 @@ function tiklamaDetayAc() {
   var m = donemMetrikleri(son, seciliDonem);
   var detay = seciliDonem === 1 ? son.donem.d1 : (seciliDonem === 7 ? son.donem.d7 : son.donem.d30);
 
-  $('tiklamaDetayDonemMetin').textContent = m.etiket + ' gerçek Google Ads dökümü';
+  $('tiklamaDetayDonemMetin').textContent = m.kisaEtiket + ' gerçek Google Ads dökümü';
   $('detayTopTik').textContent = fmt(m.tiklanma);
   $('detayTopGos').textContent = fmt(m.gosterim);
   $('detayTopMal').textContent = fmtPara(m.maliyet);
@@ -1805,7 +1853,7 @@ function tiklamaDetayAc() {
   } else {
     var gt = son.gunluk.tiklama, gm = son.gunluk.maliyet, top = gt.length, adet = Math.min(seciliDonem, top);
     var mReg = /^(\d{4})-(\d{2})-(\d{2})$/.exec(son.gunluk.baslangic || '');
-    var basT = mReg ? new Date(parseInt(mReg[1], 10), parseInt(mReg[2], 10) - 1, parseInt(mReg[3], 10) + (top - adet)) : new Date(Date.now() - (adet - 1) * 86400000);
+    var basT = (mReg && top > 0) ? new Date(parseInt(mReg[1], 10), parseInt(mReg[2], 10) - 1, parseInt(mReg[3], 10) + (top - adet)) : new Date(Date.now() - (adet - 1) * 86400000);
     for (var g = adet - 1; g >= 0; g--) {
       var idx = top - adet + g;
       if (gt[idx] > 0 || gm[idx] > 0) {
@@ -1822,7 +1870,7 @@ function tiklamaDetayAc() {
   modalAc('tiklamaDetayModal');
 }
 
-/* ---------- FATURA OZETI MODALI (DINAMIK YIL, SAHTE BUTON YOK) ---------- */
+/* ---------- FATURA OZETI MODALI ---------- */
 function faturaListesiCiz(yilStr) {
   var mal = son.fatura.aylik_maliyetler || {};
   var ode = son.fatura.aylik_odemeler || {};
@@ -1869,6 +1917,9 @@ function bakiyeModalAc() {
   if (son.mevcut_bakiye <= 250) {
     notEl.textContent = '⚠️ Bakiye azalıyor';
     notEl.className = 'fatura-note warn';
+  } else if (son.bakiye_kaynak === 'ADS') {
+    notEl.textContent = '✓ Google Ads hesap bütçesinden canlı okunuyor';
+    notEl.className = 'fatura-note';
   } else {
     notEl.textContent = '✓ Otomatik ödeme hesabına bağlı';
     notEl.className = 'fatura-note';
@@ -1900,13 +1951,14 @@ function bakiyeModalAc() {
 }
 
 /* ---------- OTOMATIK AC/KAPAT ZAMANLAYICI MODALI ---------- */
-var saatHtml = '';
+var saatBasHtml = '', saatBitHtml = '';
 (function () {
   var h = '';
   for (var s = 0; s < 24; s++) { var ss = ('0' + s).slice(-2); h += '<option value="' + ss + ':00">' + ss + ':00</option>'; }
-  saatHtml = h;
-  $('selGenelBas').innerHTML = h;
-  $('selGenelBit').innerHTML = h;
+  saatBasHtml = h;
+  saatBitHtml = h + '<option value="24:00">24:00</option>';
+  $('selGenelBas').innerHTML = saatBasHtml;
+  $('selGenelBit').innerHTML = saatBitHtml;
 })();
 
 var plan = {
@@ -1915,8 +1967,10 @@ var plan = {
   ozel: { '1': ['08:00', '21:00'], '2': ['08:00', '21:00'], '3': ['08:00', '21:00'], '4': ['08:00', '21:00'], '5': ['08:00', '21:00'], '6': ['09:00', '21:00'], '7': ['10:00', '21:00'] }
 };
 
-function saatYuvarla(s, def) {
-  var m = /^([01]?\d|2[0-3]):/.exec(String(s || '').trim());
+function saatYuvarla(s, def, bitisMi) {
+  var temiz = String(s || '').trim();
+  if (bitisMi && (temiz === '24:00' || temiz === '23:59')) { return '24:00'; }
+  var m = /^([01]?\d|2[0-3]):/.exec(temiz);
   return m ? ('0' + parseInt(m[1], 10)).slice(-2) + ':00' : (def || '08:00');
 }
 function planAyrstir(str, aktif) {
@@ -1924,15 +1978,15 @@ function planAyrstir(str, aktif) {
   var p = String(str || VARSAYILAN_OTO_PLAN).split(';');
   plan.ortak = String(p[0] || '1') !== '0';
   var gp = String(p[1] || '08:00-21:00').split('-');
-  plan.genelBas = saatYuvarla(gp[0], '08:00');
-  plan.genelBit = saatYuvarla(gp[1], '21:00');
+  plan.genelBas = saatYuvarla(gp[0], '08:00', false);
+  plan.genelBit = saatYuvarla(gp[1], '21:00', true);
   for (var k = 1; k <= 7; k++) { plan.gunler[String(k)] = false; }
   String(p[2] || '1,2,3,4,5,6,7').split(',').forEach(function (x) { var g = String(parseInt(x, 10)); if (plan.gunler[g] !== undefined) { plan.gunler[g] = true; } });
   String(p[3] || '').split(',').forEach(function (x) {
     var kv = x.split('=');
     if (kv.length === 2 && plan.ozel[kv[0]]) {
       var sp = kv[1].split('-');
-      if (sp.length === 2) { plan.ozel[kv[0]] = [saatYuvarla(sp[0], '08:00'), saatYuvarla(sp[1], '21:00')]; }
+      if (sp.length === 2) { plan.ozel[kv[0]] = [saatYuvarla(sp[0], '08:00', false), saatYuvarla(sp[1], '21:00', true)]; }
     }
   });
 }
@@ -1970,7 +2024,7 @@ function otoArayuzCiz() {
       if (!plan.gunler[k]) { continue; }
       varMi = true;
       var r = document.createElement('div'); r.className = 'custom-day-row';
-      r.innerHTML = '<b>' + GUN_ADLARI[k] + '</b><select class="sel-time ozel-bas" data-gun="' + k + '">' + saatHtml + '</select><select class="sel-time ozel-bit" data-gun="' + k + '">' + saatHtml + '</select>';
+      r.innerHTML = '<b>' + GUN_ADLARI[k] + '</b><select class="sel-time ozel-bas" data-gun="' + k + '">' + saatBasHtml + '</select><select class="sel-time ozel-bit" data-gun="' + k + '">' + saatBitHtml + '</select>';
       oz.appendChild(r);
       r.querySelector('.ozel-bas').value = plan.ozel[k][0];
       r.querySelector('.ozel-bit').value = plan.ozel[k][1];
@@ -2009,10 +2063,12 @@ async function otoKaydet() {
       son.oto_plan = res.oto_plan || planStr;
       son.oto_komut_durum = 'BEKLIYOR';
       onbellekYaz(son);
-      durumBantlariniGuncelle(son);
       komutTakibiBaslat();
+      durumBantlariniGuncelle(son);
       msg.hidden = false; msg.className = 'msg ok';
-      msg.textContent = 'Kaydedildi. Google Ads Zaman Planlamasına işleniyor.';
+      msg.textContent = 'Kaydedildi. ~5-15 saniye içinde Google Ads Zaman Planlamasına işlenir.';
+    } else if (res && res.kod === 'oturum_bitti') {
+      cikis();
     } else {
       msg.hidden = false; msg.className = 'msg err';
       msg.textContent = (res && res.mesaj) || 'Plan kaydedilemedi.';
@@ -2128,7 +2184,7 @@ document.addEventListener('visibilitychange', function () {
 });
 setInterval(function () {
   if (son && $('dashScreen').classList.contains('on')) { guncellemeMetniYaz(son); }
-  if (!document.hidden && aktifOturum && (Date.now() - sonCekimMs) >= PER_KONTROL_DK * 60000) {
+  if (!document.hidden && aktifOturum && (Date.now() - sonCekimMs) >= PER_KONTROL_DK * 60000 && !pollZamanlayici) {
     veriYukle(aktifOturum.id, aktifOturum.tok, { sessiz: true });
   }
 }, 60000);
@@ -2141,7 +2197,7 @@ baslat();
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=9.0').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=10.1').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
   });
 }
 })();
