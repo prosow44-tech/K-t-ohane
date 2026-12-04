@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reklam Yönetim Paneli</title>
-<meta name="description" content="Google Ads reklam performansınızı ve yayın durumunuzu canlı takip edin.">
+<meta name="description" content="Reklam performansınızı ve yayın durumunuzu canlı takip edin.">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -79,7 +79,6 @@
   .screen.on { display: block; }
   .screen.center.on { display: flex; align-items: center; justify-content: center; padding: 16px; }
 
-  /* ---------- GENEL KART VE BUTONLAR ---------- */
   .card {
     width: 100%;
     max-width: 400px;
@@ -124,7 +123,6 @@
   .msg.err { color: var(--red); background: var(--red-bg); border: 1px solid #F6AEA9; padding: 9px 12px; border-radius: var(--r-md); font-weight: 500; text-align: left; }
   .msg.ok { color: var(--green); background: var(--green-bg); border: 1px solid #A8DAB5; padding: 9px 12px; border-radius: var(--r-md); font-weight: 500; text-align: left; }
 
-  /* ---------- ACILIS SKELETON ---------- */
   .boot-wrap { width: 100%; max-width: 520px; padding: 12px; }
   .sk {
     background: linear-gradient(90deg, #E8EAED 25%, #F1F3F4 50%, #E8EAED 75%);
@@ -147,7 +145,6 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ---------- GIRIS EKRANI ---------- */
   .pin-wrap { position: relative; margin-bottom: 8px; }
   .pin {
     width: 100%; padding: 13px 42px 13px 16px; border-radius: var(--r-md);
@@ -169,7 +166,6 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .kod { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 6px; background: var(--surface-2); color: var(--muted); font-size: 11px; }
 
-  /* ---------- ANA PANEL (GOOGLE ADS ACIK TEMA) ---------- */
   .wrap {
     max-width: 1140px;
     margin: 0 auto;
@@ -188,7 +184,6 @@
     gap: 10px;
   }
 
-  /* Ust Satir 1: Logo + Isletme + Guncelleme + Guvenlik/Indir */
   .brand-row {
     display: flex;
     align-items: center;
@@ -232,7 +227,6 @@
     .shield-btn { width: 34px; padding: 0; justify-content: center; }
   }
 
-  /* Ust Satir 2: Bakiye/Fatura + Otomatik Ac/Kapat */
   .ctrl-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -263,7 +257,6 @@
   .dot-ind.wait { background: var(--amber-bright); }
   .dot-ind.err { background: var(--red-bright); }
 
-  /* Ust Satir 3: Toplam Harcanan + Gercek Yayin Anahtari */
   .ctrl-strip {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -276,10 +269,12 @@
   .switch-box {
     padding: 8px 11px; border-radius: var(--r-md); border: 1px solid var(--border);
     background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
+    transition: border-color .15s, background .15s;
   }
   .switch-box.st-acik { border-color: #A8DAB5; background: #F6FBF7; }
   .switch-box.st-bekle { border-color: #FDD663; background: var(--amber-bg); }
   .switch-box.st-sorun { border-color: #F6AEA9; background: var(--red-bg); }
+  .switch-box.st-tapped { border-color: var(--red-bright); background: var(--red-bg); }
   .switch-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .switch-title { font-size: 11px; color: var(--muted); font-weight: 500; }
   .switch-state { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
@@ -287,27 +282,30 @@
   .switch-state.bekle { color: var(--amber); }
   .switch-state.sorun { color: var(--red); }
   .switch-state.kapali { color: var(--muted); }
+  .switch-sub { font-size: 10.5px; color: var(--muted); font-weight: 500; line-height: 1.2; margin-top: 1px; }
 
   .ad-toggle {
-    position: relative; width: 44px; height: 24px; border-radius: 999px; border: 0;
-    background: #BDC1C6; cursor: pointer; flex: none; transition: background .2s; padding: 0;
+    position: relative; width: 52px; height: 26px; border-radius: 999px; border: 0;
+    background: #BDC1C6; cursor: pointer; flex: none; transition: background .18s, box-shadow .18s; padding: 0;
   }
   .ad-toggle::after {
-    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
     border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
-    transition: transform .2s cubic-bezier(.4, 0, .2, 1);
+    transition: transform .18s cubic-bezier(.4, 0, .2, 1);
   }
-  .ad-toggle.on { background: var(--green-bright); }
-  .ad-toggle.on::after { transform: translateX(20px); }
+  .ad-toggle.tapped { background: var(--red-bright); box-shadow: 0 0 0 3px rgba(217, 48, 37, .22); }
+  .ad-toggle.tapped::after { transform: translateX(6px); }
   .ad-toggle.wait { background: var(--amber-bright); }
-  .ad-toggle.wait::after { transform: translateX(10px); }
-  .ad-toggle:disabled { opacity: .6; cursor: wait; }
+  .ad-toggle.wait::after { transform: translateX(13px); }
+  .ad-toggle.on { background: var(--green-bright); }
+  .ad-toggle.on::after { transform: translateX(26px); }
+  .ad-toggle:disabled { cursor: wait; }
+  .ad-toggle:disabled:not(.tapped):not(.wait) { opacity: .65; }
 
   @media (max-width: 460px) {
     .ctrl-grid-2, .ctrl-strip { grid-template-columns: 1fr; }
   }
 
-  /* Ust Satir 4: Donem Secici */
   .period-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -324,7 +322,6 @@
     background: var(--surface); color: var(--blue); box-shadow: 0 1px 2px rgba(60, 64, 67, .18);
   }
 
-  /* ---------- UYARI VE BEKLEYEN KOMUT BANTLARI ---------- */
   .alert-banner {
     display: flex; align-items: flex-start; gap: 10px;
     padding: 11px 14px; border-radius: var(--r-md); margin-bottom: 10px;
@@ -334,7 +331,6 @@
   .alert-banner.warn { background: var(--amber-bg); border: 1px solid #FDD663; color: var(--amber); }
   .alert-banner.err { background: var(--red-bg); border: 1px solid #F6AEA9; color: var(--red); }
 
-  /* ---------- 5 METRIK KARTI ---------- */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -385,7 +381,6 @@
     .kpi-card.span-full { grid-column: auto; }
   }
 
-  /* ---------- ANALIZ PANELLERI ---------- */
   .panel-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -425,7 +420,6 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
 
-  /* ---------- DEMOGRAFI, CIHAZ VE SAAT ---------- */
   .gender-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
   .gender-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
   .g-f { background: #E91E63; height: 100%; transition: width .35s; }
@@ -461,7 +455,6 @@
   .hour-box small { display: block; color: var(--muted); font-size: 10.5px; }
   .hour-box b { display: block; margin-top: 3px; font-size: 15px; font-weight: 700; color: var(--text); }
 
-  /* ---------- KAMPANYA VE KELIME LISTESI ---------- */
   .list-wrap { display: flex; flex-direction: column; }
   .list-head, .list-row {
     display: grid; grid-template-columns: minmax(0, 1.8fr) repeat(4, minmax(0, 1fr));
@@ -491,7 +484,6 @@
   }
   .kw-chip b { padding: 1px 6px; border-radius: 999px; background: var(--blue-bg); color: var(--blue-dark); font-size: 11px; }
 
-  /* ---------- KALICI ALT DESTEK CUBUGU ---------- */
   .support-bar {
     position: fixed;
     left: 0; right: 0; bottom: 0;
@@ -520,7 +512,6 @@
   .sup-btn.call { background: var(--blue); color: #fff; }
   .sup-btn.wa { background: var(--green-bg); color: var(--green); border: 1px solid #A8DAB5; }
 
-  /* ---------- MODALLAR ---------- */
   .modal {
     position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
     padding: 12px; background: rgba(32, 33, 36, .48);
@@ -750,8 +741,9 @@
 
         <div class="switch-box" id="yayinKutu">
           <div class="switch-meta">
-            <span class="switch-title">Google Ads Yayın Durumu</span>
+            <span class="switch-title">Reklam Yayın Durumu</span>
             <span class="switch-state kapali" id="yayinDurumMetni">Kapalı</span>
+            <small class="switch-sub" id="yayinDurumAlt" hidden></small>
           </div>
           <button type="button" id="btnYayinToggle" class="ad-toggle" role="switch" aria-checked="false" aria-label="Reklamı Aç veya Kapat"></button>
         </div>
@@ -881,7 +873,7 @@
         <div>
           <div class="pane-head">
             <div>
-              <h2>Reklam Özeti ve Google'da Aranan Kelimeler</h2>
+              <h2>Reklam Özeti ve Aranan Kelimeler</h2>
               <p class="sub">Seçili dönemde reklam performansınız ve müşterilerin sizi bulduğu aramalar</p>
             </div>
           </div>
@@ -896,10 +888,10 @@
             <div id="kampanyaListeGovde"></div>
           </div>
 
-          <h2 style="font-size:14px; margin:16px 0 4px" id="kelimeBaslikMetin">Müşteriler Google'a Ne Yazarak Size Ulaştı?</h2>
+          <h2 style="font-size:14px; margin:16px 0 4px" id="kelimeBaslikMetin">Müşteriler Ne Yazarak Size Ulaştı?</h2>
           <div class="list-wrap">
             <div class="list-head kw-cols">
-              <span>Google'a Yazılan Kelime</span>
+              <span>Aranan Kelime</span>
               <span class="r-align">Harcanan</span>
               <span class="r-align">Tıklama</span>
               <span class="r-align">Oran %</span>
@@ -932,7 +924,7 @@
       <h2 id="tiklamaDetayBaslik">Tıklama Detayları</h2>
       <button type="button" class="modal-close" id="btnDetayUstKapat" aria-label="Kapat">✕</button>
     </div>
-    <p class="day-hint" id="tiklamaDetayDonemMetin">Seçili dönem gerçek Google Ads verileri</p>
+    <p class="day-hint" id="tiklamaDetayDonemMetin">Seçili dönem detaylı tıklama dökümü</p>
 
     <div class="detay-grid">
       <div class="detay-box"><small>Toplam Tıklama</small><b class="num" id="detayTopTik">0</b></div>
@@ -999,7 +991,7 @@
     <div class="oto-row">
       <div>
         <b>Otomatik Yayın Zamanlayıcı</b>
-        <small>Seçtiğiniz gün ve saatler doğrudan Google Ads Zaman Planlamasına işlenir</small>
+        <small>Seçtiğiniz gün ve saatler doğrudan yayın planına işlenir</small>
       </div>
       <button type="button" id="otoAktifToggle" class="ad-toggle" role="switch" aria-checked="false"></button>
     </div>
@@ -1098,6 +1090,13 @@ function esc(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+function temizMetin(s) {
+  return String(s == null ? '' : s)
+    .replace(/google\s*ads/gi, 'Reklam')
+    .replace(/\bReklam\s+reklam\b/gi, 'Reklam')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 function trNorm(s) {
   return String(s == null ? '' : s).replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
     .replace(/Ş/g, 's').replace(/ş/g, 's').replace(/Ğ/g, 'g').replace(/ğ/g, 'g').replace(/Ü/g, 'u').replace(/ü/g, 'u')
@@ -1122,7 +1121,6 @@ function goster(ad) {
   if (ad === 'loginScreen') { setTimeout(function () { try { $('pinInput').focus({ preventScroll: true }); } catch (e) {} }, 60); }
 }
 
-/* ---------- PWA KURULUM BUTONU ---------- */
 var kurulumOlayi = null;
 function standaloneMu() {
   try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
@@ -1135,7 +1133,6 @@ function kurulumButonDurumu() {
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); kurulumOlayi = e; kurulumButonDurumu(); });
 window.addEventListener('appinstalled', function () { kurulumOlayi = null; kurulumButonDurumu(); });
 
-/* ---------- API POST CAGRISI ---------- */
 async function apiPost(govde) {
   var ctrl = new AbortController();
   var t = setTimeout(function () { ctrl.abort(); }, ZAMAN_ASIMI_MS);
@@ -1157,7 +1154,6 @@ async function apiPost(govde) {
   } finally { clearTimeout(t); }
 }
 
-/* ---------- VERI NORMALIZASYON (BACKEND v10.1) ---------- */
 function kelimeleriDuzenle(dizi) {
   if (!Array.isArray(dizi)) { return []; }
   return dizi.map(function (item) {
@@ -1214,7 +1210,7 @@ function duzenle(ham) {
     kart_etiketi: String(ham.kart_etiketi || 'Otomatik Ödeme Kartı'),
     bakiye_kaynak: String(v.bakiye_kaynak || 'HESAP').toUpperCase(),
     gercek_durum: gercekDurum,
-    gercek_durum_detay: String(ham.gercek_durum_detay || ''),
+    gercek_durum_detay: temizMetin(ham.gercek_durum_detay || ''),
     yayin_komutu: String(ham.yayin_komutu || 'DURAKLATILDI').toUpperCase(),
     komut_durum: String(ham.komut_durum || 'UYGULANDI').toUpperCase(),
     oto_acik: String(ham.oto_acik || 'KAPALI').toUpperCase() === 'ACIK',
@@ -1245,9 +1241,9 @@ function duzenle(ham) {
   };
 }
 
-/* ---------- OTURUM VE DURUM YONETIMI ---------- */
 var son = null, aktifOturum = null, sonCekimMs = 0, seciliDonem = 30;
-var pollZamanlayici = null, pollSayac = 0, komutGonderiliyor = false;
+var pollZamanlayici = null, pollSayac = 0;
+var komutGonderiliyor = false, tiklamaAlgilandi = false;
 
 function oturumuOku() {
   try {
@@ -1260,6 +1256,8 @@ function oturumuKaydet(id, tok) { depo.yaz(LS.oturum, JSON.stringify({ id: id, t
 function oturumuTemizle() {
   clearInterval(pollZamanlayici);
   pollZamanlayici = null;
+  tiklamaAlgilandi = false;
+  komutGonderiliyor = false;
   depo.sil(LS.oturum); depo.sil(LS.veri);
   aktifOturum = null; son = null;
 }
@@ -1378,7 +1376,6 @@ async function girisDene() {
   }
 }
 
-/* ---------- CANLI KOMUT VE ILK VERI TAKIBI (5 SN) ---------- */
 function komutTakibiBaslat() {
   clearInterval(pollZamanlayici);
   pollSayac = 0;
@@ -1395,18 +1392,29 @@ function komutTakibiBaslat() {
 }
 
 async function yayinDegistir() {
-  if (!son || !aktifOturum || komutGonderiliyor) { return; }
+  if (!son || !aktifOturum || komutGonderiliyor || tiklamaAlgilandi) { return; }
   if (son.gercek_durum === 'VERI_BEKLENIYOR' && son.komut_durum !== 'BEKLIYOR') { return; }
+  if (son.komut_durum === 'BEKLIYOR' && pollZamanlayici) { return; }
 
   var suAnAcikSayilir = (son.komut_durum === 'BEKLIYOR')
     ? (son.yayin_komutu === 'ACIK')
     : (son.gercek_durum !== 'KAPALI');
   var yeniKomut = suAnAcikSayilir ? 'DURAKLATILDI' : 'ACIK';
 
+  tiklamaAlgilandi = true;
   komutGonderiliyor = true;
-  $('btnYayinToggle').disabled = true;
+  durumBantlariniGuncelle(son);
+  var basMs = Date.now();
+
   try {
     var res = await apiPost({ islem: 'komut', id: aktifOturum.id, tok: aktifOturum.tok, komut: yeniKomut });
+    var gecen = Date.now() - basMs;
+    if (gecen < 450) {
+      await new Promise(function (r) { setTimeout(r, 450 - gecen); });
+    }
+    tiklamaAlgilandi = false;
+    komutGonderiliyor = false;
+
     if (res && res.ok) {
       son.yayin_komutu = res.yayin_komutu || yeniKomut;
       son.komut_durum = 'BEKLIYOR';
@@ -1415,47 +1423,49 @@ async function yayinDegistir() {
       durumBantlariniGuncelle(son);
     } else if (res && res.kod === 'oturum_bitti') {
       cikis();
-    } else if (res && res.mesaj) {
-      var sb = $('sorunBant');
-      sb.hidden = false;
-      sb.className = 'alert-banner err';
-      $('sorunBantIkon').textContent = '⚠️';
-      $('sorunBantMetin').textContent = res.mesaj;
+    } else {
+      durumBantlariniGuncelle(son);
+      if (res && res.mesaj) {
+        var sb = $('sorunBant');
+        sb.hidden = false;
+        sb.className = 'alert-banner err';
+        $('sorunBantIkon').textContent = '⚠️';
+        $('sorunBantMetin').textContent = temizMetin(res.mesaj);
+      }
     }
   } catch (e) {
+    tiklamaAlgilandi = false;
+    komutGonderiliyor = false;
+    if (son) { durumBantlariniGuncelle(son); }
     var sb2 = $('sorunBant');
     sb2.hidden = false;
     sb2.className = 'alert-banner err';
     $('sorunBantIkon').textContent = '⚠️';
-    $('sorunBantMetin').textContent = (e && e.mesaj) || 'Komut iletilemedi, internetinizi kontrol edin.';
-  } finally {
-    komutGonderiliyor = false;
-    if (son) { durumBantlariniGuncelle(son); }
+    $('sorunBantMetin').textContent = (e && e.mesaj) || 'Bağlantı hatası, tekrar deneyin.';
   }
 }
 
-/* ---------- EKRAN CIZIMLERI ---------- */
 function guncellemeMetniYaz(v) {
   var el = $('dashGuncellemeUst');
   if (!v.son_guncelleme) {
-    el.textContent = 'Google Ads ilk canlı bağlantısı bekleniyor…';
+    el.textContent = 'İlk veri bağlantısı bekleniyor…';
     el.className = 'sync-line stale';
     return;
   }
   var ms = tarihMsOku(v.son_guncelleme);
   var gecenDk = ms > 0 ? Math.floor((Date.now() - ms) / 60000) : 0;
   if (ms > 0 && gecenDk > 90) {
-    el.textContent = 'Son veri: ' + tarihYaz(v.son_guncelleme) + ' (Veri yenilemesinde gecikme var)';
+    el.textContent = 'Son veri: ' + tarihYaz(v.son_guncelleme) + ' (Gecikme var)';
     el.className = 'sync-line stale';
   } else {
     var kalan = Math.max(1, 60 - Math.max(0, gecenDk));
-    el.textContent = 'Son güncelleme: ' + tarihYaz(v.son_guncelleme) + ' · Sonraki istatistik yenileme ~' + kalan + ' dk';
+    el.textContent = 'Son güncelleme: ' + tarihYaz(v.son_guncelleme) + ' · Sonraki yenileme ~' + kalan + ' dk';
     el.className = 'sync-line';
   }
 }
 
 function durumBantlariniGuncelle(v) {
-  var kutu = $('yayinKutu'), btn = $('btnYayinToggle'), txt = $('yayinDurumMetni');
+  var kutu = $('yayinKutu'), btn = $('btnYayinToggle'), txt = $('yayinDurumMetni'), alt = $('yayinDurumAlt');
   var bekliyorKomut = (v.komut_durum === 'BEKLIYOR');
   var bekliyorOto = (v.oto_komut_durum === 'BEKLIYOR');
   var hataKomut = (v.komut_durum === 'HATA');
@@ -1465,20 +1475,32 @@ function durumBantlariniGuncelle(v) {
   kutu.className = 'switch-box';
   btn.className = 'ad-toggle';
   txt.className = 'switch-state';
-  btn.disabled = komutGonderiliyor || (veriBekliyor && !bekliyorKomut);
+  alt.hidden = true;
+  alt.textContent = '';
+  btn.disabled = tiklamaAlgilandi || komutGonderiliyor || (veriBekliyor && !bekliyorKomut) || (bekliyorKomut && !!pollZamanlayici);
 
-  if (bekliyorKomut) {
+  if (tiklamaAlgilandi) {
+    kutu.classList.add('st-tapped');
+    btn.classList.add('tapped');
+    btn.setAttribute('aria-checked', 'false');
+    txt.classList.add('sorun');
+    txt.textContent = 'İstek alındı';
+    alt.textContent = 'Lütfen bekleyin';
+    alt.hidden = false;
+  } else if (bekliyorKomut) {
     kutu.classList.add('st-bekle');
     btn.classList.add('wait');
     btn.setAttribute('aria-checked', v.yayin_komutu === 'ACIK' ? 'true' : 'false');
     txt.classList.add('bekle');
     txt.textContent = (v.yayin_komutu === 'ACIK') ? 'Açılıyor…' : 'Kapatılıyor…';
+    alt.textContent = 'Lütfen bekleyin';
+    alt.hidden = false;
   } else if (veriBekliyor) {
     kutu.classList.add('st-bekle');
     btn.classList.add('wait');
     btn.setAttribute('aria-checked', 'false');
     txt.classList.add('bekle');
-    txt.textContent = 'İlk Veri Bekleniyor';
+    txt.textContent = 'Bağlanıyor…';
   } else if (v.gercek_durum === 'ACIK') {
     kutu.classList.add('st-acik');
     btn.classList.add('on');
@@ -1518,38 +1540,39 @@ function durumBantlariniGuncelle(v) {
     sorunBant.className = 'alert-banner err';
     sorunIkon.textContent = '⚠️';
     sorunMetin.textContent = (hataKomut && hataOto)
-      ? 'Son yayın ve zamanlayıcı komutları Google Ads tarafında uygulanamadı. Lütfen tekrar deneyin veya destekle iletişime geçin.'
-      : (hataKomut ? 'Son reklam açma/kapatma komutu uygulanamadı. Lütfen tekrar deneyin.' : 'Otomatik zamanlayıcı Google Ads hesabına işlenemedi. Lütfen tekrar deneyin.');
+      ? 'Son işlemler uygulanamadı, tekrar deneyin.'
+      : (hataKomut ? 'Açma/kapatma işlemi tamamlanamadı, tekrar deneyin.' : 'Zamanlayıcı kaydedilemedi, tekrar deneyin.');
   } else if (v.gercek_durum === 'SORUN_VAR') {
     sorunBant.hidden = false;
     sorunBant.className = 'alert-banner err';
     sorunIkon.textContent = '⚠️';
-    sorunMetin.textContent = 'Google Ads uyarısı: ' + (v.gercek_durum_detay || 'Kampanya açık görünüyor ancak yayın engeli nedeniyle gösterim alamıyor.');
+    sorunMetin.textContent = temizMetin(v.gercek_durum_detay) || 'Yayın engeli nedeniyle reklam gösterilemiyor.';
   } else if (v.gercek_durum === 'ZAMANLAYICI_BEKLEMEDE') {
     sorunBant.hidden = false;
     sorunBant.className = 'alert-banner warn';
     sorunIkon.textContent = '⏰';
-    sorunMetin.textContent = v.gercek_durum_detay || 'Otomatik zamanlayıcı nedeniyle şu an yayın saatleri dışındasınız.';
+    sorunMetin.textContent = temizMetin(v.gercek_durum_detay) || 'Seçili saat aralığı dışında, zamanlayıcı beklemede.';
   } else if (veriBekliyor) {
     sorunBant.hidden = false;
     sorunBant.className = 'alert-banner info';
     sorunIkon.textContent = 'ℹ️';
-    sorunMetin.textContent = v.gercek_durum_detay || 'Google Ads ilk canlı bağlantısı bekleniyor. Veriler geldiğinde ekran otomatik güncellenir.';
+    sorunMetin.textContent = 'Veriler yükleniyor, kısa süre içinde güncellenir.';
   } else {
     sorunBant.hidden = true;
     sorunBant.className = 'alert-banner err';
   }
 
   var bekBant = $('bekleyenBant');
-  if (bekliyorKomut || bekliyorOto) {
+  if (tiklamaAlgilandi) {
+    bekBant.hidden = false;
+    $('bekleyenSpinner').hidden = false;
+    $('bekleyenBantMetin').textContent = 'İstek alındı, lütfen bekleyin.';
+  } else if (bekliyorKomut || bekliyorOto) {
     bekBant.hidden = false;
     $('bekleyenSpinner').hidden = !pollZamanlayici;
-    var parcalar = [];
-    if (bekliyorKomut) { parcalar.push(v.yayin_komutu === 'ACIK' ? 'Reklamı açma' : 'Reklamı kapatma'); }
-    if (bekliyorOto) { parcalar.push('Otomatik zamanlayıcı'); }
     $('bekleyenBantMetin').textContent = pollZamanlayici
-      ? parcalar.join(' ve ') + ' komutunuz işleniyor (~5-15 sn içinde Google Ads hesabınıza yansır).'
-      : parcalar.join(' ve ') + ' komutunuz sırada bekliyor; birkaç dakika içinde Google Ads hesabınıza otomatik işlenecektir.';
+      ? 'İşlem sürüyor, 10-15 saniye içinde güncellenir.'
+      : 'İşlem sırada, kısa süre içinde güncellenir.';
   } else {
     bekBant.hidden = true;
   }
@@ -1610,7 +1633,6 @@ function panoyuCiz(v) {
   kurulumButonDurumu();
 }
 
-/* ---------- GRAFIK (GOOGLE ADS ACIK TEMA) ---------- */
 var trendGrafik = null, chartBekliyor = false;
 function grafikCiz(v, gun) {
   if (typeof window.Chart === 'undefined') {
@@ -1788,7 +1810,7 @@ function listeCiz(v, m, detay) {
       '<span class="r-align num">%' + m.to.toFixed(2).replace('.', ',') + '</span>' +
     '</div>';
 
-  $('kelimeBaslikMetin').textContent = 'Müşteriler Google\'a Ne Yazarak Size Ulaştı? (' + m.kisaEtiket + ')';
+  $('kelimeBaslikMetin').textContent = 'Müşteriler Ne Yazarak Size Ulaştı? (' + m.kisaEtiket + ')';
   var kg = $('kelimeListeGovde'), cl = $('chipList');
   kg.innerHTML = ''; cl.innerHTML = '';
 
@@ -1814,13 +1836,12 @@ function listeCiz(v, m, detay) {
   });
 }
 
-/* ---------- TIKLAMA DETAY MODALI ---------- */
 function tiklamaDetayAc() {
   if (!son) { return; }
   var m = donemMetrikleri(son, seciliDonem);
   var detay = seciliDonem === 1 ? son.donem.d1 : (seciliDonem === 7 ? son.donem.d7 : son.donem.d30);
 
-  $('tiklamaDetayDonemMetin').textContent = m.kisaEtiket + ' gerçek Google Ads dökümü';
+  $('tiklamaDetayDonemMetin').textContent = m.kisaEtiket + ' detaylı tıklama dökümü';
   $('detayTopTik').textContent = fmt(m.tiklanma);
   $('detayTopGos').textContent = fmt(m.gosterim);
   $('detayTopMal').textContent = fmtPara(m.maliyet);
@@ -1870,7 +1891,6 @@ function tiklamaDetayAc() {
   modalAc('tiklamaDetayModal');
 }
 
-/* ---------- FATURA OZETI MODALI ---------- */
 function faturaListesiCiz(yilStr) {
   var mal = son.fatura.aylik_maliyetler || {};
   var ode = son.fatura.aylik_odemeler || {};
@@ -1918,7 +1938,7 @@ function bakiyeModalAc() {
     notEl.textContent = '⚠️ Bakiye azalıyor';
     notEl.className = 'fatura-note warn';
   } else if (son.bakiye_kaynak === 'ADS') {
-    notEl.textContent = '✓ Google Ads hesap bütçesinden canlı okunuyor';
+    notEl.textContent = '✓ Canlı hesap bütçesinden okunuyor';
     notEl.className = 'fatura-note';
   } else {
     notEl.textContent = '✓ Otomatik ödeme hesabına bağlı';
@@ -1950,7 +1970,6 @@ function bakiyeModalAc() {
   modalAc('bakiyeModal');
 }
 
-/* ---------- OTOMATIK AC/KAPAT ZAMANLAYICI MODALI ---------- */
 var saatBasHtml = '', saatBitHtml = '';
 (function () {
   var h = '';
@@ -2066,7 +2085,7 @@ async function otoKaydet() {
       komutTakibiBaslat();
       durumBantlariniGuncelle(son);
       msg.hidden = false; msg.className = 'msg ok';
-      msg.textContent = 'Kaydedildi. ~5-15 saniye içinde Google Ads Zaman Planlamasına işlenir.';
+      msg.textContent = 'Kaydedildi. 10-15 saniye içinde aktif olur.';
     } else if (res && res.kod === 'oturum_bitti') {
       cikis();
     } else {
@@ -2080,7 +2099,6 @@ async function otoKaydet() {
   }
 }
 
-/* ---------- MODAL VE CIKIS YARDIMCILARI ---------- */
 function modalAc(id) { var m = $(id); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); }
 function modalKapat(id) { var m = $(id); m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); }
 function tumModallariKapat() { ['tiklamaDetayModal', 'bakiyeModal', 'otoModal'].forEach(modalKapat); }
@@ -2100,7 +2118,6 @@ function pinNoktalari() {
   $('pinBtn').disabled = l !== PIN_UZUNLUGU;
 }
 
-/* ---------- BASLATMA VE OLAYLAR ---------- */
 async function baslat() {
   kurulumButonDurumu();
   if (banliMi()) { goster('banScreen'); return; }
@@ -2118,7 +2135,6 @@ async function baslat() {
   }
 }
 
-/* Gizli 10 Tiklama Cikis (Sag ust kalkan ikonu) */
 var gizliTik = 0, gizliTmr = null;
 $('btnGuvenli').addEventListener('click', function () {
   gizliTik++;
@@ -2197,7 +2213,7 @@ baslat();
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=10.1').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=10.3').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
   });
 }
 })();
