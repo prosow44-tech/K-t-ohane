@@ -227,10 +227,13 @@
     .shield-btn { width: 34px; padding: 0; justify-content: center; }
   }
 
-  .ctrl-grid-2 {
+  .ctrl-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+  }
+  @media (max-width: 680px) {
+    .ctrl-grid { grid-template-columns: 1fr; }
   }
   .ctrl-card {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -239,7 +242,6 @@
     min-width: 0;
   }
   .ctrl-card:hover { border-color: var(--blue); background: #FFFFFF; }
-  .ctrl-card.warn-card { border-color: #F9AB00; background: var(--amber-bg); }
   .ctrl-col { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .ctrl-lbl { font-size: 11px; color: var(--muted); font-weight: 500; }
   .ctrl-val { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; }
@@ -247,7 +249,6 @@
     padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
     background: var(--blue-bg); color: var(--blue-dark); white-space: nowrap; flex: none;
   }
-  .ctrl-card.warn-card .ctrl-pill { background: #FEEFC3; color: var(--amber); }
 
   .oto-badge {
     display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text);
@@ -257,11 +258,6 @@
   .dot-ind.wait { background: var(--amber-bright); }
   .dot-ind.err { background: var(--red-bright); }
 
-  .ctrl-strip {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
   .static-box {
     padding: 9px 11px; border-radius: var(--r-md); border: 1px solid var(--border-soft);
     background: var(--surface); display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
@@ -301,10 +297,6 @@
   .ad-toggle.on::after { transform: translateX(26px); }
   .ad-toggle:disabled { cursor: wait; }
   .ad-toggle:disabled:not(.tapped):not(.wait) { opacity: .65; }
-
-  @media (max-width: 460px) {
-    .ctrl-grid-2, .ctrl-strip { grid-template-columns: 1fr; }
-  }
 
   .period-bar {
     display: grid;
@@ -521,7 +513,6 @@
     max-width: 460px; max-height: 90dvh; overflow-y: auto; text-align: left; padding: 20px;
     box-shadow: var(--shadow-md);
   }
-  .modal .card.fatura-modal { max-width: 740px; }
   .modal-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
   .modal-hdr h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); }
   .modal-close {
@@ -529,41 +520,6 @@
     background: var(--surface); color: var(--muted); cursor: pointer; display: grid; place-items: center;
   }
   .modal-close:hover { background: var(--surface-2); color: var(--text); }
-
-  .fatura-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 680px) { .fatura-top { grid-template-columns: 1fr; } }
-  .fatura-box {
-    padding: 14px; border-radius: var(--r-md); border: 1px solid var(--border);
-    background: var(--bg); display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-  }
-  .fatura-box small { font-size: 12px; color: var(--muted); font-weight: 500; }
-  .fatura-big { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.15; }
-  .fatura-note { font-size: 12px; color: var(--green); font-weight: 600; }
-  .fatura-note.warn { color: var(--amber); }
-
-  .yil-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 8px; }
-  .yil-sec {
-    height: 34px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border);
-    background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px;
-  }
-  .ay-list { display: flex; flex-direction: column; gap: 6px; }
-  .ay-item { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
-  .ay-item.curr { border-color: #AECBFA; background: #F8FAFF; }
-  .ay-head {
-    width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left;
-    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 22px;
-    gap: 8px; align-items: center; padding: 11px 12px;
-  }
-  .ay-head:hover { background: var(--bg); }
-  .ay-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
-  .ay-col { text-align: right; }
-  .ay-col small { display: block; font-size: 10.5px; color: var(--muted); }
-  .ay-col b { display: block; font-size: 13px; color: var(--text); margin-top: 1px; }
-  .ay-arrow { color: var(--muted); font-size: 11px; text-align: right; transition: transform .2s; }
-  .ay-item.acik .ay-arrow { transform: rotate(180deg); color: var(--blue); }
-  .ay-body { display: none; padding: 10px 12px; border-top: 1px solid var(--border-soft); background: var(--bg); font-size: 12.5px; color: var(--text-2); }
-  .ay-item.acik .ay-body { display: block; }
-  .ay-det { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
 
   .field-title { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
   .oto-row {
@@ -712,15 +668,7 @@
         </div>
       </div>
 
-      <div class="ctrl-grid-2">
-        <button type="button" class="ctrl-card" id="btnBakiyeModalAc" aria-haspopup="dialog">
-          <div class="ctrl-col">
-            <span class="ctrl-lbl">Mevcut Bakiye</span>
-            <span class="ctrl-val num" id="ustMevcutBakiye">₺0,00</span>
-          </div>
-          <span class="ctrl-pill">Fatura Özeti</span>
-        </button>
-
+      <div class="ctrl-grid">
         <button type="button" class="ctrl-card" id="btnOtoModalAc" aria-haspopup="dialog">
           <div class="ctrl-col">
             <span class="ctrl-lbl">Otomatik Aç / Kapat</span>
@@ -731,9 +679,7 @@
           </div>
           <span class="ctrl-pill">Ayarla</span>
         </button>
-      </div>
 
-      <div class="ctrl-strip">
         <div class="static-box">
           <span class="ctrl-lbl">Bugüne Kadar Toplam Harcanan</span>
           <span class="ctrl-val num" id="ustOmurMaliyet">₺0,00</span>
@@ -943,44 +889,6 @@
   </div>
 </div>
 
-<div id="bakiyeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bakiyeModalBaslik" aria-hidden="true">
-  <div class="card fatura-modal">
-    <div class="modal-hdr">
-      <h2 id="bakiyeModalBaslik">Fatura Özeti ve Ödeme Geçmişi</h2>
-      <button type="button" class="modal-close" id="btnBakiyeUstKapat" aria-label="Kapat">✕</button>
-    </div>
-
-    <div class="fatura-top">
-      <div class="fatura-box">
-        <small>Mevcut Bakiye</small>
-        <div class="fatura-big num" id="modalMevcutBakiye">₺0,00</div>
-        <div class="fatura-note" id="modalBakiyeDurumNot">Otomatik ödeme hesabına bağlı</div>
-      </div>
-
-      <div class="fatura-box">
-        <small>Ödeme Yöntemi</small>
-        <div style="font-size:15px; font-weight:700; color:var(--green)">Otomatik Ödeme</div>
-        <div style="font-size:12px; color:var(--muted)" id="faturaKartEtiket">—</div>
-      </div>
-
-      <div class="fatura-box">
-        <small>Son Kayıtlı Ödeme</small>
-        <div class="fatura-big num" style="font-size:20px" id="faturaSonOdemeTarih">—</div>
-        <div style="font-size:12.5px; font-weight:600; color:var(--text-2)" id="faturaSonOdemeTutar">Kayıt bulunmuyor</div>
-      </div>
-    </div>
-
-    <div class="yil-bar">
-      <select id="faturaYilSec" class="yil-sec" aria-label="Yıl seçin"></select>
-      <small style="color:var(--muted); font-size:12px">Detay için ayın üzerine dokunun</small>
-    </div>
-
-    <div class="ay-list" id="aylikFaturaListesi"></div>
-
-    <button type="button" id="btnBakiyeKapat" class="btn ghost" style="margin-top:14px">Kapat</button>
-  </div>
-</div>
-
 <div id="otoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="otoModalBaslik" aria-hidden="true">
   <div class="card">
     <div class="modal-hdr">
@@ -1060,10 +968,9 @@ var PER_KONTROL_DK = 1;
 var POLL_ARALIK_MS = 5000;
 var POLL_MAKS_ADET = 18;
 
-var LS = { oturum: 'pnl_oturum_v10', deneme: 'pnl_deneme_v10', ban: 'pnl_ban_v10', veri: 'pnl_veri_v10' };
+var LS = { oturum: 'pnl_oturum_v10', deneme: 'pnl_deneme_v10', ban: 'pnl_ban_v10', veri: 'pnl_veri_v104' };
 var TOK_DESEN = /^\d{9,14}\.[0-9a-f]{64}$/;
 var AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-var AY_TAM = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 var GUN_ADLARI = { '1': 'Pazartesi', '2': 'Salı', '3': 'Çarşamba', '4': 'Perşembe', '5': 'Cuma', '6': 'Cumartesi', '7': 'Pazar' };
 
 function $(id) { return document.getElementById(id); }
@@ -1170,7 +1077,6 @@ function duzenle(ham) {
   var g = (v.gunluk && typeof v.gunluk === 'object') ? v.gunluk : {};
   var st = (v.saatlik_bugun && typeof v.saatlik_bugun === 'object') ? v.saatlik_bugun : {};
   var dn = (v.donem && typeof v.donem === 'object') ? v.donem : {};
-  var ft = (ham.fatura && typeof ham.fatura === 'object') ? ham.fatura : {};
 
   function sifir(len) { var a = []; for (var i = 0; i < len; i++) { a.push(0); } return a; }
   function donemOku(anahtar) {
@@ -1207,8 +1113,6 @@ function duzenle(ham) {
     id: String(ham.id || ''),
     durum: ham.durum !== false,
     isletme: String(ham.isletme || 'Reklam Yönetim Paneli').slice(0, 60),
-    kart_etiketi: String(ham.kart_etiketi || 'Otomatik Ödeme Kartı'),
-    bakiye_kaynak: String(v.bakiye_kaynak || 'HESAP').toUpperCase(),
     gercek_durum: gercekDurum,
     gercek_durum_detay: temizMetin(ham.gercek_durum_detay || ''),
     yayin_komutu: String(ham.yayin_komutu || 'DURAKLATILDI').toUpperCase(),
@@ -1217,7 +1121,6 @@ function duzenle(ham) {
     oto_plan: String(ham.oto_plan || VARSAYILAN_OTO_PLAN),
     oto_komut_durum: String(ham.oto_komut_durum || 'UYGULANDI').toUpperCase(),
     omur_maliyet: Number(n(ham.omur_maliyet).toFixed(2)),
-    mevcut_bakiye: Number(n(ham.mevcut_bakiye).toFixed(2)),
     son_guncelleme: sonGunc,
     kampanya_adi: String(v.kampanya_adi || 'Arama Ağı Kampanyası'),
     lokasyon: String(v.lokasyon || 'Türkiye'),
@@ -1232,12 +1135,7 @@ function duzenle(ham) {
       gosterim: (Array.isArray(st.gosterim) && st.gosterim.length === 24) ? st.gosterim.map(n) : sifir(24),
       maliyet: (Array.isArray(st.maliyet) && st.maliyet.length === 24) ? st.maliyet.map(n) : sifir(24)
     },
-    donem: { d1: donemOku('d1'), d7: donemOku('d7'), d30: donemOku('d30') },
-    fatura: {
-      son_odeme: ft.son_odeme || null,
-      aylik_odemeler: ft.aylik_odemeler || {},
-      aylik_maliyetler: ft.aylik_maliyetler || v.aylik_maliyetler || {}
-    }
+    donem: { d1: donemOku('d1'), d7: donemOku('d7'), d30: donemOku('d30') }
   };
 }
 
@@ -1525,10 +1423,8 @@ function durumBantlariniGuncelle(v) {
     txt.textContent = 'Kapalı';
   }
 
-  $('ustMevcutBakiye').textContent = fmtPara(v.mevcut_bakiye);
   $('ustOmurMaliyet').textContent = fmtPara(v.omur_maliyet);
   $('ftOmurMaliyet').textContent = 'Bugüne Kadar Toplam Harcanan: ' + fmtPara(v.omur_maliyet);
-  $('btnBakiyeModalAc').classList.toggle('warn-card', !veriBekliyor && v.mevcut_bakiye <= 250);
 
   var otoDot = $('ustOtoDot'), otoTxt = $('ustOtoMetin');
   otoDot.className = 'dot-ind' + (bekliyorOto ? ' wait' : (hataOto ? ' err' : (v.oto_acik ? ' on' : '')));
@@ -1891,85 +1787,6 @@ function tiklamaDetayAc() {
   modalAc('tiklamaDetayModal');
 }
 
-function faturaListesiCiz(yilStr) {
-  var mal = son.fatura.aylik_maliyetler || {};
-  var ode = son.fatura.aylik_odemeler || {};
-  var simdi = new Date();
-  var gecerliKod = simdi.getFullYear() + '-' + ('0' + (simdi.getMonth() + 1)).slice(-2);
-  var sonAy = (String(simdi.getFullYear()) === yilStr) ? (simdi.getMonth() + 1) : 12;
-
-  var liste = $('aylikFaturaListesi'); liste.innerHTML = '';
-  var satirSay = 0;
-
-  for (var m = sonAy; m >= 1; m--) {
-    var kod = yilStr + '-' + ('0' + m).slice(-2);
-    var gecMi = (kod === gecerliKod);
-    if (!gecMi && mal[kod] === undefined && ode[kod] === undefined) { continue; }
-    satirSay++;
-    var mVal = n(mal[kod]), oVal = n(ode[kod]);
-    var item = document.createElement('div');
-    item.className = 'ay-item' + (gecMi ? ' curr' : '');
-    item.innerHTML =
-      '<button type="button" class="ay-head">' +
-        '<span class="ay-name">' + AY_TAM[m - 1] + (gecMi ? ' (geçerli ay)' : '') + '</span>' +
-        '<span class="ay-col"><small>Net maliyet</small><b class="num">' + fmtPara(mVal) + '</b></span>' +
-        '<span class="ay-col"><small>Ödemeler</small><b class="num">' + fmtPara(oVal) + '</b></span>' +
-        '<span class="ay-arrow">▼</span>' +
-      '</button>' +
-      '<div class="ay-body">' +
-        '<div class="ay-det"><span>' + AY_TAM[m - 1] + ' ' + yilStr + ' Net Reklam Maliyeti:</span><b class="num">' + fmtPara(mVal) + '</b></div>' +
-        '<div class="ay-det"><span>' + AY_TAM[m - 1] + ' ' + yilStr + ' Kayıtlı Ödemeler:</span><b class="num" style="color:var(--green)">' + fmtPara(oVal) + '</b></div>' +
-      '</div>';
-    item.querySelector('.ay-head').addEventListener('click', (function (el) {
-      return function () { el.classList.toggle('acik'); };
-    })(item));
-    liste.appendChild(item);
-  }
-  if (satirSay === 0) {
-    liste.innerHTML = '<p style="color:var(--muted); font-size:13px; text-align:center; padding:12px 0">' + esc(yilStr) + ' yılı için fatura kaydı bulunmuyor.</p>';
-  }
-}
-
-function bakiyeModalAc() {
-  if (!son) { return; }
-  $('modalMevcutBakiye').textContent = fmtPara(son.mevcut_bakiye);
-  var notEl = $('modalBakiyeDurumNot');
-  if (son.mevcut_bakiye <= 250) {
-    notEl.textContent = '⚠️ Bakiye azalıyor';
-    notEl.className = 'fatura-note warn';
-  } else if (son.bakiye_kaynak === 'ADS') {
-    notEl.textContent = '✓ Canlı hesap bütçesinden okunuyor';
-    notEl.className = 'fatura-note';
-  } else {
-    notEl.textContent = '✓ Otomatik ödeme hesabına bağlı';
-    notEl.className = 'fatura-note';
-  }
-  $('faturaKartEtiket').textContent = son.kart_etiketi;
-
-  var so = son.fatura.son_odeme;
-  if (so && so.tarih) {
-    $('faturaSonOdemeTarih').textContent = tarihYaz(so.tarih);
-    $('faturaSonOdemeTutar').textContent = fmtPara(so.tutar) + (so.yontem ? ' · ' + so.yontem : '');
-  } else {
-    $('faturaSonOdemeTarih').textContent = '—';
-    $('faturaSonOdemeTutar').textContent = 'Henüz kayıtlı ödeme yok';
-  }
-
-  var yillar = {};
-  yillar[String(new Date().getFullYear())] = 1;
-  Object.keys(son.fatura.aylik_maliyetler || {}).forEach(function (k) { if (/^\d{4}-/.test(k)) { yillar[k.slice(0, 4)] = 1; } });
-  Object.keys(son.fatura.aylik_odemeler || {}).forEach(function (k) { if (/^\d{4}-/.test(k)) { yillar[k.slice(0, 4)] = 1; } });
-  var yilList = Object.keys(yillar).sort().reverse();
-
-  var sel = $('faturaYilSec'); sel.innerHTML = '';
-  yilList.forEach(function (y) {
-    var op = document.createElement('option'); op.value = y; op.textContent = y + ' Yılı Aylık Döküm';
-    sel.appendChild(op);
-  });
-  faturaListesiCiz(yilList[0]);
-  modalAc('bakiyeModal');
-}
-
 var saatBasHtml = '', saatBitHtml = '';
 (function () {
   var h = '';
@@ -2101,7 +1918,7 @@ async function otoKaydet() {
 
 function modalAc(id) { var m = $(id); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); }
 function modalKapat(id) { var m = $(id); m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); }
-function tumModallariKapat() { ['tiklamaDetayModal', 'bakiyeModal', 'otoModal'].forEach(modalKapat); }
+function tumModallariKapat() { ['tiklamaDetayModal', 'otoModal'].forEach(modalKapat); }
 
 function cikis() {
   oturumuTemizle();
@@ -2154,8 +1971,6 @@ $('pinInput').addEventListener('input', function (e) {
 });
 $('pinForm').addEventListener('submit', function (e) { e.preventDefault(); girisDene(); });
 $('btnYayinToggle').addEventListener('click', yayinDegistir);
-$('btnBakiyeModalAc').addEventListener('click', bakiyeModalAc);
-$('faturaYilSec').addEventListener('change', function (e) { faturaListesiCiz(e.target.value); });
 $('btnOtoModalAc').addEventListener('click', otoModalAc);
 $('btnOtoKaydet').addEventListener('click', otoKaydet);
 $('btnTiklayanlar').addEventListener('click', tiklamaDetayAc);
@@ -2173,12 +1988,10 @@ $('dBtn30').addEventListener('click', function () { donemSec(30); });
 
 $('btnDetayKapat').addEventListener('click', function () { modalKapat('tiklamaDetayModal'); });
 $('btnDetayUstKapat').addEventListener('click', function () { modalKapat('tiklamaDetayModal'); });
-$('btnBakiyeKapat').addEventListener('click', function () { modalKapat('bakiyeModal'); });
-$('btnBakiyeUstKapat').addEventListener('click', function () { modalKapat('bakiyeModal'); });
 $('btnOtoKapat').addEventListener('click', function () { modalKapat('otoModal'); });
 $('btnOtoUstKapat').addEventListener('click', function () { modalKapat('otoModal'); });
 
-['tiklamaDetayModal', 'bakiyeModal', 'otoModal'].forEach(function (id) {
+['tiklamaDetayModal', 'otoModal'].forEach(function (id) {
   $(id).addEventListener('click', function (e) { if (e.target === $(id)) { modalKapat(id); } });
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { tumModallariKapat(); } });
@@ -2213,7 +2026,7 @@ baslat();
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=10.3').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=10.4').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
   });
 }
 })();
