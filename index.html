@@ -272,7 +272,7 @@
   .switch-box.st-bekle { border-color: #FDD663; background: var(--amber-bg); }
   .switch-box.st-sorun { border-color: #F6AEA9; background: var(--red-bg); }
   .switch-box.st-tapped { border-color: var(--red-bright); background: var(--red-bg); }
-  .switch-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .switch-meta { min-width: 0; flex: 0 1 auto; display: flex; flex-direction: column; gap: 1px; }
   .switch-title { font-size: 11px; color: var(--muted); font-weight: 500; }
   .switch-state { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
   .switch-state.acik { color: var(--green); }
@@ -280,6 +280,16 @@
   .switch-state.sorun { color: var(--red); }
   .switch-state.kapali { color: var(--muted); }
   .switch-sub { font-size: 10.5px; color: var(--muted); font-weight: 500; line-height: 1.2; margin-top: 1px; }
+  .switch-warn {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--red);
+    line-height: 1.25;
+    padding: 0 4px;
+  }
 
   .ad-toggle {
     position: relative; width: 52px; height: 26px; border-radius: 999px; border: 0;
@@ -692,6 +702,7 @@
             <span class="switch-state kapali" id="yayinDurumMetni">Kapalı</span>
             <small class="switch-sub" id="yayinDurumAlt" hidden></small>
           </div>
+          <span class="switch-warn" id="yayinUyariYazi" hidden></span>
           <button type="button" id="btnYayinToggle" class="ad-toggle" role="switch" aria-checked="false" aria-label="Reklamı Aç veya Kapat"></button>
         </div>
       </div>
@@ -1000,15 +1011,30 @@ function esc(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function temizMetin(s) {
-  var t = String(s == null ? '' : s)
+  return String(s == null ? '' : s)
     .replace(/google\s*ads/gi, 'Reklam')
     .replace(/\bReklam\s+reklam\b/gi, 'Reklam')
     .replace(/\s+/g, ' ')
     .trim();
-  if (/kampanyada onayl[ıi] ve aktif reklam bulunmuyor/i.test(t)) {
-    return 'Ödemeniz alınamadı. Aktif reklam bulunmuyor.';
+}
+function sorunMetinleriniCoz(detay) {
+  var t = temizMetin(detay);
+  if (/kampanyada onayl[ıi] ve aktif reklam bulunmuyor|kampanya i[çc]inde aktif reklam bulunmuyor|[öo]demeniz al[ıi]namad[ıi]\.\s*aktif reklam bulunmuyor/i.test(t)) {
+    return {
+      kutuYazi: 'Aylık Ücretinizi Ödemelisiniz',
+      bantYazi: 'Ödemeniz alınamadı. Aktif reklam bulunmuyor.'
+    };
   }
-  return t;
+  if (/[öo]deme veya bakiye sorunu|[öo]deme,\s*bakiye|reklam yay[ıi]n[ıi] i[çc]in b[üu]t[çc]e yok|bakiye|b[üu]t[çc]e|billing|payment|budget/i.test(t)) {
+    return {
+      kutuYazi: 'Kartınıza Bakiye Ekleyin',
+      bantYazi: 'Reklam Yayını İçin Bütçe Yok'
+    };
+  }
+  return {
+    kutuYazi: '',
+    bantYazi: t || 'Yayın engeli nedeniyle reklam gösterilemiyor.'
+  };
 }
 function trNorm(s) {
   return String(s == null ? '' : s).replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i')
@@ -1432,18 +1458,21 @@ function guncellemeMetniYaz(v) {
 }
 
 function durumBantlariniGuncelle(v) {
-  var kutu = $('yayinKutu'), btn = $('btnYayinToggle'), txt = $('yayinDurumMetni'), alt = $('yayinDurumAlt');
+  var kutu = $('yayinKutu'), btn = $('btnYayinToggle'), txt = $('yayinDurumMetni'), alt = $('yayinDurumAlt'), uyariYazi = $('yayinUyariYazi');
   var bekliyorKomut = (v.komut_durum === 'BEKLIYOR');
   var bekliyorOto = (v.oto_komut_durum === 'BEKLIYOR');
   var hataKomut = (v.komut_durum === 'HATA');
   var hataOto = (v.oto_komut_durum === 'HATA');
   var veriBekliyor = (v.gercek_durum === 'VERI_BEKLENIYOR');
+  var sorunBilgi = (v.gercek_durum === 'SORUN_VAR') ? sorunMetinleriniCoz(v.gercek_durum_detay) : null;
 
   kutu.className = 'switch-box';
   btn.className = 'ad-toggle';
   txt.className = 'switch-state';
   alt.hidden = true;
   alt.textContent = '';
+  uyariYazi.hidden = true;
+  uyariYazi.textContent = '';
   btn.disabled = tiklamaAlgilandi || komutGonderiliyor || (veriBekliyor && !bekliyorKomut) || (bekliyorKomut && !!pollZamanlayici);
 
   if (tiklamaAlgilandi) {
@@ -1486,6 +1515,10 @@ function durumBantlariniGuncelle(v) {
     btn.setAttribute('aria-checked', 'true');
     txt.classList.add('sorun');
     txt.textContent = 'Yayında Değil';
+    if (sorunBilgi && sorunBilgi.kutuYazi) {
+      uyariYazi.textContent = sorunBilgi.kutuYazi;
+      uyariYazi.hidden = false;
+    }
   } else {
     btn.setAttribute('aria-checked', 'false');
     txt.classList.add('kapali');
@@ -1511,7 +1544,7 @@ function durumBantlariniGuncelle(v) {
     sorunBant.hidden = false;
     sorunBant.className = 'alert-banner err';
     sorunIkon.textContent = '⚠️';
-    sorunMetin.textContent = temizMetin(v.gercek_durum_detay) || 'Yayın engeli nedeniyle reklam gösterilemiyor.';
+    sorunMetin.textContent = sorunBilgi ? sorunBilgi.bantYazi : 'Yayın engeli nedeniyle reklam gösterilemiyor.';
   } else if (v.gercek_durum === 'ZAMANLAYICI_BEKLEMEDE') {
     sorunBant.hidden = false;
     sorunBant.className = 'alert-banner warn';
@@ -2120,7 +2153,7 @@ baslat();
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=10.6').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=10.7').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
   });
 }
 })();
