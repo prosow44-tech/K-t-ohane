@@ -1,4 +1,4 @@
-const ONBELLEK = 'panel-v9';
+const ONBELLEK = 'panel-v10.4';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -18,14 +18,14 @@ self.addEventListener('fetch', (event) => {
   if (new URL(istek.url).origin !== self.location.origin) return;
 
   const isHtml = istek.mode === 'navigate' || (istek.headers.get('accept') || '').includes('text/html');
-  const agIstegi = isHtml ? new Request(istek, { cache: 'no-cache' }) : istek;
+  const agIstegi = isHtml ? new Request(istek.url, { cache: 'no-cache' }) : istek;
 
   event.respondWith(
     fetch(agIstegi)
       .then((cevap) => {
         if (cevap && cevap.ok) {
           const kopya = cevap.clone();
-          caches.open(ONBELLEK).then((c) => c.put(istek, kopya));
+          caches.open(ONBELLEK).then((c) => c.put(istek, kopya)).catch(() => {});
         }
         return cevap;
       })
