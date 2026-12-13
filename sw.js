@@ -1,4 +1,4 @@
-const ONBELLEK = 'panel-v10.4';
+const ONBELLEK = 'panel-v11.0';
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -15,7 +15,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const istek = event.request;
   if (istek.method !== 'GET') return;
-  if (new URL(istek.url).origin !== self.location.origin) return;
+  const url = new URL(istek.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   const isHtml = istek.mode === 'navigate' || (istek.headers.get('accept') || '').includes('text/html');
   const agIstegi = isHtml ? new Request(istek.url, { cache: 'no-cache' }) : istek;
