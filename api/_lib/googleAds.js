@@ -155,7 +155,12 @@ async function kampanyaVeHarcamaOku(customerId) {
   let yonetilen = aktifVeDurak;
   let etiketModu = false;
 
-  if (aktifVeDurak.some((c) => c.labels.length > 0)) {
+  const silinmisHarcamaVar = tum.some((c) => c.status === "REMOVED" && c.costMicros > 0);
+  const etiketKontrolGerekli =
+    (aktifVeDurak.length > 1 || (aktifVeDurak.length === 1 && silinmisHarcamaVar)) &&
+    aktifVeDurak.some((c) => c.labels.length > 0);
+
+  if (etiketKontrolGerekli) {
     try {
       const lblRows = await searchStream(
         customerId,
