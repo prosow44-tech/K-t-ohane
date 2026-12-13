@@ -244,7 +244,7 @@
   }
   .ctrl-card:hover { border-color: var(--blue); background: #FFFFFF; }
   .ctrl-col { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .ctrl-lbl { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .ctrl-lbl { font-size: 11px; color: var(--muted); font-weight: 500; line-height: 1.25; }
   .ctrl-val { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; }
   .ctrl-pill {
     padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
@@ -263,6 +263,43 @@
     padding: 9px 11px; border-radius: var(--r-md); border: 1px solid var(--border-soft);
     background: var(--surface); display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
   }
+  .static-box.balance-box {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .bal-side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bal-side.bal-left { flex: 1.1; text-align: left; }
+  .bal-side.bal-right { flex: 1; text-align: right; align-items: flex-end; }
+  .bal-div {
+    width: 1px;
+    align-self: stretch;
+    background: var(--border-soft);
+    flex: none;
+  }
+  .bal-main-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .bal-main-val.neg { color: var(--red); }
+  .bal-sub-lbl { font-size: 10.5px; color: var(--muted); font-weight: 500; line-height: 1.2; }
+  .bal-sub-val {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
   .switch-box {
     padding: 8px 11px; border-radius: var(--r-md); border: 1px solid var(--border);
     background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0;
@@ -691,9 +728,16 @@
           <span class="ctrl-pill">Ayarla</span>
         </button>
 
-        <div class="static-box">
-          <span class="ctrl-lbl">Bugüne Kadar Toplam Harcanan</span>
-          <span class="ctrl-val num" id="ustOmurMaliyet">₺0,00</span>
+        <div class="static-box balance-box">
+          <div class="bal-side bal-left">
+            <span class="ctrl-lbl">Mevcut Bakiye</span>
+            <span class="bal-main-val num" id="ustMevcutBakiye">₺0,00</span>
+          </div>
+          <div class="bal-div" aria-hidden="true"></div>
+          <div class="bal-side bal-right">
+            <span class="bal-sub-lbl">Bugüne Kadar Toplam Harcanan</span>
+            <span class="bal-sub-val num" id="ustOmurMaliyet">₺0,00</span>
+          </div>
         </div>
 
         <div class="switch-box" id="yayinKutu">
@@ -970,6 +1014,10 @@
 'use strict';
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbyJYHCi0Wto1v8V8UvrngO8NbyHOJoEcX2FuidYB2GMbWwRmlnMJDsM6HXSlxCgrKZ9Zg/exec';
+var VERCEL_KOMUT_URL = '/api/komut';
+var VERCEL_OTO_URL = '/api/oto-plan';
+var VERCEL_HIZLI_URL = '/api/hizli-veri';
+
 var VARSAYILAN_OTO_PLAN = '1;08:00-21:00;1,2,3,4,5,6,7;1=08:00-21:00,2=08:00-21:00,3=08:00-21:00,4=08:00-21:00,5=08:00-21:00,6=09:00-21:00,7=10:00-21:00';
 var SAATLIK_TUR_DK = 20;
 
@@ -977,11 +1025,14 @@ var PIN_UZUNLUGU = 8;
 var MAX_PIN_DENEME = 5;
 var BAN_SURESI_SAAT = 0.25;
 var ZAMAN_ASIMI_MS = 10000;
-var PER_KONTROL_DK = 1;
+var VERCEL_ZAMAN_ASIMI_MS = 15000;
+var PER_KONTROL_DK = 5;
+var HIZLI_SOGUMA_MS = (15 * 60 + 2) * 1000;
+var KOMUT_KILIT_MS = 2000;
 var POLL_ARALIK_MS = 5000;
-var POLL_MAKS_ADET = 18;
+var POLL_MAKS_ADET = 12;
 
-var LS = { oturum: 'pnl_oturum_v10', deneme: 'pnl_deneme_v10', ban: 'pnl_ban_v10', veri: 'pnl_veri_v104' };
+var LS = { oturum: 'pnl_oturum_v10', deneme: 'pnl_deneme_v10', ban: 'pnl_ban_v10', veri: 'pnl_veri_v110' };
 var TOK_DESEN = /^\d{9,14}\.[0-9a-f]{64}$/;
 var AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 var GUN_ADLARI = { '1': 'Pazartesi', '2': 'Salı', '3': 'Çarşamba', '4': 'Perşembe', '5': 'Cuma', '6': 'Cumartesi', '7': 'Pazar' };
@@ -1127,6 +1178,27 @@ async function apiPost(govde) {
   } finally { clearTimeout(t); }
 }
 
+async function vercelPost(url, govde) {
+  var ctrl = new AbortController();
+  var t = setTimeout(function () { ctrl.abort(); }, VERCEL_ZAMAN_ASIMI_MS);
+  try {
+    var r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(govde),
+      signal: ctrl.signal,
+      cache: 'no-store'
+    });
+    var metin = await r.text();
+    try { return JSON.parse(metin); }
+    catch (e2) { throw { kod: 'AG-03', mesaj: 'Sunucudan beklenmeyen bir yanıt geldi.' }; }
+  } catch (e) {
+    if (e && e.kod) { throw e; }
+    if (e && e.name === 'AbortError') { throw { kod: 'AG-01', mesaj: 'Sunucu şu an yavaş yanıt veriyor. Lütfen tekrar deneyin.' }; }
+    throw { kod: 'AG-02', mesaj: 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.' };
+  } finally { clearTimeout(t); }
+}
+
 function kelimeleriDuzenle(dizi) {
   if (!Array.isArray(dizi)) { return []; }
   return dizi.map(function (item) {
@@ -1186,6 +1258,9 @@ function duzenle(ham) {
     oto_plan: String(ham.oto_plan || VARSAYILAN_OTO_PLAN),
     oto_komut_durum: String(ham.oto_komut_durum || 'UYGULANDI').toUpperCase(),
     omur_maliyet: Number(n(ham.omur_maliyet).toFixed(2)),
+    mevcut_bakiye: Number(n(ham.mevcut_bakiye).toFixed(2)),
+    toplam_odeme: Number(n(ham.toplam_odeme).toFixed(2)),
+    son_hizli_ms: n(ham.son_hizli_ms),
     son_guncelleme: sonGunc,
     kampanya_adi: String(v.kampanya_adi || 'Arama Ağı Kampanyası'),
     lokasyon: String(v.lokasyon || 'Türkiye'),
@@ -1207,6 +1282,9 @@ function duzenle(ham) {
 var son = null, aktifOturum = null, sonCekimMs = 0, seciliDonem = 30;
 var pollZamanlayici = null, pollSayac = 0;
 var komutGonderiliyor = false, tiklamaAlgilandi = false;
+var komutKilitBitisMs = 0, komutKilitTmr = null;
+var otoKilitBitisMs = 0, otoKilitTmr = null;
+var hizliYukleniyor = false, sonHizliIstekMs = 0;
 var guncellendiBasMs = 0, sonSyncHtml = '', sonZeroCekimMs = 0, sonCizilenTarih = '';
 
 function oturumuOku() {
@@ -1219,9 +1297,15 @@ function oturumuOku() {
 function oturumuKaydet(id, tok) { depo.yaz(LS.oturum, JSON.stringify({ id: id, tok: tok })); }
 function oturumuTemizle() {
   clearInterval(pollZamanlayici);
+  clearTimeout(komutKilitTmr);
+  clearTimeout(otoKilitTmr);
   pollZamanlayici = null;
   tiklamaAlgilandi = false;
   komutGonderiliyor = false;
+  komutKilitBitisMs = 0;
+  otoKilitBitisMs = 0;
+  hizliYukleniyor = false;
+  sonHizliIstekMs = 0;
   guncellendiBasMs = 0;
   sonSyncHtml = '';
   depo.sil(LS.oturum); depo.sil(LS.veri);
@@ -1255,6 +1339,45 @@ function takipGerekliMi(v) {
   return !!v && (v.komut_durum === 'BEKLIYOR' || v.oto_komut_durum === 'BEKLIYOR' || v.gercek_durum === 'VERI_BEKLENIYOR');
 }
 
+function komutKilidiUygula() {
+  komutKilitBitisMs = Date.now() + KOMUT_KILIT_MS;
+  clearTimeout(komutKilitTmr);
+  komutKilitTmr = setTimeout(function () {
+    komutKilitBitisMs = 0;
+    if (son) { durumBantlariniGuncelle(son); }
+  }, KOMUT_KILIT_MS + 30);
+}
+
+async function hizliVeriYenile() {
+  if (!son || !aktifOturum || !son.durum || hizliYukleniyor || komutGonderiliyor) { return; }
+  var simdi = Date.now();
+  var sonBaz = Math.max(son.son_hizli_ms || 0, sonHizliIstekMs);
+  if (sonBaz > 0 && (simdi - sonBaz) < HIZLI_SOGUMA_MS) { return; }
+
+  hizliYukleniyor = true;
+  sonHizliIstekMs = simdi;
+  try {
+    var res = await vercelPost(VERCEL_HIZLI_URL, { id: aktifOturum.id, tok: aktifOturum.tok });
+    if (res && res.ok === true && son) {
+      if (res.gercek_durum) { son.gercek_durum = String(res.gercek_durum).toUpperCase(); }
+      if (res.gercek_durum_detay !== undefined) { son.gercek_durum_detay = temizMetin(res.gercek_durum_detay); }
+      if (res.omur_maliyet !== undefined) { son.omur_maliyet = Number(n(res.omur_maliyet).toFixed(2)); }
+      if (res.mevcut_bakiye !== undefined) { son.mevcut_bakiye = Number(n(res.mevcut_bakiye).toFixed(2)); }
+      if (res.toplam_odeme !== undefined) { son.toplam_odeme = Number(n(res.toplam_odeme).toFixed(2)); }
+      if (res.son_hizli_ms) { son.son_hizli_ms = n(res.son_hizli_ms); }
+      onbellekYaz(son);
+      durumBantlariniGuncelle(son);
+    } else if (res && res.kod === 'oturum_bitti') {
+      cikis();
+    } else if (res && res.kod === 'hesap_kilitli') {
+      veriYukle(aktifOturum.id, aktifOturum.tok, { taze: true });
+    }
+  } catch (e) {
+  } finally {
+    hizliYukleniyor = false;
+  }
+}
+
 async function veriYukle(id, tok, sec) {
   sec = sec || {};
   if (!sec.sessiz) { $('bootText').textContent = 'Veriler getiriliyor…'; goster('bootScreen'); }
@@ -1281,6 +1404,9 @@ async function veriYukle(id, tok, sec) {
       goster('dashScreen');
       if (takipGerekliMi(v) && !pollZamanlayici && !sec.pollIci) {
         komutTakibiBaslat();
+      }
+      if (!sec.pollIci) {
+        hizliVeriYenile();
       }
       return 'tamam';
     }
@@ -1322,6 +1448,7 @@ async function girisDene() {
         panoyuCiz(v);
         goster('dashScreen');
         if (takipGerekliMi(v)) { komutTakibiBaslat(); }
+        hizliVeriYenile();
       }
       return;
     }
@@ -1362,9 +1489,8 @@ function komutTakibiBaslat() {
 }
 
 async function yayinDegistir() {
-  if (!son || !aktifOturum || komutGonderiliyor || tiklamaAlgilandi) { return; }
+  if (!son || !aktifOturum || komutGonderiliyor || tiklamaAlgilandi || Date.now() < komutKilitBitisMs) { return; }
   if (son.gercek_durum === 'VERI_BEKLENIYOR' && son.komut_durum !== 'BEKLIYOR') { return; }
-  if (son.komut_durum === 'BEKLIYOR' && pollZamanlayici) { return; }
 
   var suAnAcikSayilir = (son.komut_durum === 'BEKLIYOR')
     ? (son.yayin_komutu === 'ACIK')
@@ -1374,26 +1500,35 @@ async function yayinDegistir() {
   tiklamaAlgilandi = true;
   komutGonderiliyor = true;
   durumBantlariniGuncelle(son);
-  var basMs = Date.now();
 
   try {
-    var res = await apiPost({ islem: 'komut', id: aktifOturum.id, tok: aktifOturum.tok, komut: yeniKomut });
-    var gecen = Date.now() - basMs;
-    if (gecen < 450) {
-      await new Promise(function (r) { setTimeout(r, 450 - gecen); });
-    }
+    var res = await vercelPost(VERCEL_KOMUT_URL, {
+      id: aktifOturum.id,
+      tok: aktifOturum.tok,
+      komut: yeniKomut
+    });
     tiklamaAlgilandi = false;
     komutGonderiliyor = false;
 
     if (res && res.ok) {
       son.yayin_komutu = res.yayin_komutu || yeniKomut;
-      son.komut_durum = 'BEKLIYOR';
+      son.komut_durum = res.komut_durum || 'UYGULANDI';
+      if (res.gercek_durum) { son.gercek_durum = String(res.gercek_durum).toUpperCase(); }
+      if (res.gercek_durum_detay !== undefined) { son.gercek_durum_detay = temizMetin(res.gercek_durum_detay); }
+      if (res.omur_maliyet !== undefined) { son.omur_maliyet = Number(n(res.omur_maliyet).toFixed(2)); }
+      if (res.mevcut_bakiye !== undefined) { son.mevcut_bakiye = Number(n(res.mevcut_bakiye).toFixed(2)); }
+      if (res.toplam_odeme !== undefined) { son.toplam_odeme = Number(n(res.toplam_odeme).toFixed(2)); }
+      if (res.son_hizli_ms) { son.son_hizli_ms = n(res.son_hizli_ms); }
+      sonHizliIstekMs = Date.now();
       onbellekYaz(son);
-      komutTakibiBaslat();
+      komutKilidiUygula();
       durumBantlariniGuncelle(son);
     } else if (res && res.kod === 'oturum_bitti') {
       cikis();
+    } else if (res && res.kod === 'hesap_kilitli') {
+      veriYukle(aktifOturum.id, aktifOturum.tok, { taze: true });
     } else {
+      komutKilidiUygula();
       durumBantlariniGuncelle(son);
       if (res && res.mesaj) {
         var sb = $('sorunBant');
@@ -1406,6 +1541,7 @@ async function yayinDegistir() {
   } catch (e) {
     tiklamaAlgilandi = false;
     komutGonderiliyor = false;
+    komutKilidiUygula();
     if (son) { durumBantlariniGuncelle(son); }
     var sb2 = $('sorunBant');
     sb2.hidden = false;
@@ -1437,7 +1573,7 @@ function guncellemeMetniYaz(v) {
       cls = 'sync-line stale';
     } else if (ms > 0 && simdi >= hedefMs) {
       html = 'Son güncelleme: ' + tarihHtml + ' · Yenileniyor…';
-      if (!document.hidden && aktifOturum && !pollZamanlayici && (simdi - sonZeroCekimMs) >= 15000) {
+      if (!document.hidden && aktifOturum && !pollZamanlayici && (simdi - sonZeroCekimMs) >= 30000) {
         sonZeroCekimMs = simdi;
         sonCekimMs = simdi;
         veriYukle(aktifOturum.id, aktifOturum.tok, { sessiz: true });
@@ -1473,14 +1609,14 @@ function durumBantlariniGuncelle(v) {
   alt.textContent = '';
   uyariYazi.hidden = true;
   uyariYazi.textContent = '';
-  btn.disabled = tiklamaAlgilandi || komutGonderiliyor || (veriBekliyor && !bekliyorKomut) || (bekliyorKomut && !!pollZamanlayici);
+  btn.disabled = tiklamaAlgilandi || komutGonderiliyor || (Date.now() < komutKilitBitisMs) || (veriBekliyor && !bekliyorKomut) || (bekliyorKomut && !!pollZamanlayici);
 
   if (tiklamaAlgilandi) {
     kutu.classList.add('st-tapped');
     btn.classList.add('tapped');
     btn.setAttribute('aria-checked', 'false');
     txt.classList.add('sorun');
-    txt.textContent = 'İstek alındı';
+    txt.textContent = 'Uygulanıyor…';
     alt.textContent = 'Lütfen bekleyin';
     alt.hidden = false;
   } else if (bekliyorKomut) {
@@ -1525,6 +1661,9 @@ function durumBantlariniGuncelle(v) {
     txt.textContent = 'Kapalı';
   }
 
+  var bakiyeEl = $('ustMevcutBakiye');
+  bakiyeEl.textContent = fmtPara(v.mevcut_bakiye);
+  bakiyeEl.classList.toggle('neg', n(v.mevcut_bakiye) < 0);
   $('ustOmurMaliyet').textContent = fmtPara(v.omur_maliyet);
   $('ftOmurMaliyet').textContent = 'Bugüne Kadar Toplam Harcanan: ' + fmtPara(v.omur_maliyet);
 
@@ -1564,13 +1703,11 @@ function durumBantlariniGuncelle(v) {
   if (tiklamaAlgilandi) {
     bekBant.hidden = false;
     $('bekleyenSpinner').hidden = false;
-    $('bekleyenBantMetin').textContent = 'İstek alındı, lütfen bekleyin.';
+    $('bekleyenBantMetin').textContent = 'İşlem uygulanıyor, lütfen bekleyin…';
   } else if (bekliyorKomut || bekliyorOto) {
     bekBant.hidden = false;
     $('bekleyenSpinner').hidden = !pollZamanlayici;
-    $('bekleyenBantMetin').textContent = pollZamanlayici
-      ? 'İşlem sürüyor, 10-15 saniye içinde güncellenir.'
-      : 'İşlem sırada, kısa süre içinde güncellenir.';
+    $('bekleyenBantMetin').textContent = 'İşlem sırada, kısa süre içinde güncellenir.';
   } else {
     bekBant.hidden = true;
   }
@@ -1992,7 +2129,7 @@ function otoModalAc() {
   modalAc('otoModal');
 }
 async function otoKaydet() {
-  if (!son || !aktifOturum) { return; }
+  if (!son || !aktifOturum || Date.now() < otoKilitBitisMs) { return; }
   var btn = $('btnOtoKaydet'), msg = $('otoModalMsg');
   plan.genelBas = $('selGenelBas').value;
   plan.genelBit = $('selGenelBit').value;
@@ -2007,20 +2144,34 @@ async function otoKaydet() {
 
   var planStr = planBirlestir();
   var durumStr = plan.aktif ? 'ACIK' : 'KAPALI';
-  btn.disabled = true; btn.textContent = 'Kaydediliyor…'; msg.hidden = true;
+  btn.disabled = true; btn.textContent = 'Uygulanıyor…'; msg.hidden = true;
   try {
-    var res = await apiPost({ islem: 'oto_plan', id: aktifOturum.id, tok: aktifOturum.tok, oto_acik: durumStr, oto_plan: planStr });
+    var res = await vercelPost(VERCEL_OTO_URL, {
+      id: aktifOturum.id,
+      tok: aktifOturum.tok,
+      oto_acik: durumStr,
+      oto_plan: planStr
+    });
     if (res && res.ok) {
       son.oto_acik = (res.oto_acik === 'ACIK');
       son.oto_plan = res.oto_plan || planStr;
-      son.oto_komut_durum = 'BEKLIYOR';
+      son.oto_komut_durum = res.oto_komut_durum || 'UYGULANDI';
+      if (son.oto_acik) { son.yayin_komutu = 'ACIK'; }
+      if (res.gercek_durum) { son.gercek_durum = String(res.gercek_durum).toUpperCase(); }
+      if (res.gercek_durum_detay !== undefined) { son.gercek_durum_detay = temizMetin(res.gercek_durum_detay); }
+      if (res.omur_maliyet !== undefined) { son.omur_maliyet = Number(n(res.omur_maliyet).toFixed(2)); }
+      if (res.mevcut_bakiye !== undefined) { son.mevcut_bakiye = Number(n(res.mevcut_bakiye).toFixed(2)); }
+      if (res.son_hizli_ms) { son.son_hizli_ms = n(res.son_hizli_ms); }
+      sonHizliIstekMs = Date.now();
       onbellekYaz(son);
-      komutTakibiBaslat();
       durumBantlariniGuncelle(son);
       msg.hidden = false; msg.className = 'msg ok';
-      msg.textContent = 'Kaydedildi. 10-15 saniye içinde aktif olur.';
+      msg.textContent = 'Kaydedildi ve yayın planına anında işlendi.';
     } else if (res && res.kod === 'oturum_bitti') {
       cikis();
+    } else if (res && res.kod === 'hesap_kilitli') {
+      modalKapat('otoModal');
+      veriYukle(aktifOturum.id, aktifOturum.tok, { taze: true });
     } else {
       msg.hidden = false; msg.className = 'msg err';
       msg.textContent = (res && res.mesaj) || 'Plan kaydedilemedi.';
@@ -2028,7 +2179,13 @@ async function otoKaydet() {
   } catch (e) {
     msg.hidden = false; msg.className = 'msg err'; msg.textContent = (e && e.mesaj) || 'Bağlantı hatası.';
   } finally {
-    btn.disabled = false; btn.textContent = 'Ayarları Kaydet';
+    btn.textContent = 'Ayarları Kaydet';
+    otoKilitBitisMs = Date.now() + KOMUT_KILIT_MS;
+    clearTimeout(otoKilitTmr);
+    otoKilitTmr = setTimeout(function () {
+      otoKilitBitisMs = 0;
+      btn.disabled = false;
+    }, KOMUT_KILIT_MS);
   }
 }
 
@@ -2121,10 +2278,14 @@ $('lockYenile').addEventListener('click', function () {
 });
 
 window.addEventListener('offline', function () { $('offlineOverlay').classList.add('on'); });
-window.addEventListener('online', function () { $('offlineOverlay').classList.remove('on'); if (aktifOturum) { veriYukle(aktifOturum.id, aktifOturum.tok, { sessiz: true }); } });
+window.addEventListener('online', function () {
+  $('offlineOverlay').classList.remove('on');
+  if (aktifOturum) { veriYukle(aktifOturum.id, aktifOturum.tok, { sessiz: true }); }
+});
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && son && $('dashScreen').classList.contains('on')) {
     guncellemeMetniYaz(son);
+    hizliVeriYenile();
   }
   if (!document.hidden && aktifOturum && (Date.now() - sonCekimMs) >= PER_KONTROL_DK * 60000) {
     sonCekimMs = Date.now();
@@ -2153,7 +2314,7 @@ baslat();
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=10.7').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
+    navigator.serviceWorker.register('sw.js?v=11.0').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
   });
 }
 })();
